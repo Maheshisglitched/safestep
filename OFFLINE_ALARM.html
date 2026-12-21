@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <title>SafeStep • Offline alarm</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(ellipse at 10% 5%, #234b82, transparent 56%), #0b1b36;
+        color: #142a49;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        padding: 18px;
+      }
+      main {
+        background: #f6f9ff;
+        border-radius: 25px;
+        box-shadow: 0 24px 80px #05091355;
+        width: min(100%, 440px);
+        padding: clamp(18px, 5vw, 32px);
+      }
+      header,
+      section {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.7px;
+      }
+      header b {
+        background: #2259c7;
+        color: #fff;
+        padding: 2px 7px;
+        border-radius: 9px;
+        margin-right: 7px;
+      }
+      small {
+        color: #086150;
+        background: #d6f6ed;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        letter-spacing: 0;
+      }
+      h1 {
+        letter-spacing: -1.3px;
+        margin: 23px 0 0;
+        font-size: 30px;
+      }
+      p,
+      footer {
+        font-size: 14px;
+        color: #455977;
+      }
+      p {
+        margin: 4px 0 18px;
+      }
+      select,
+      button {
+        flex: 1;
+        padding: 13px 15px;
+        border-radius: 12px;
+        min-height: 48px;
+        font: inherit;
+        cursor: pointer;
+      }
+      button {
+        font-weight: 700;
+        background: #1c52ad;
+        color: white;
+        border: 0;
+      }
+      select {
+        border: 1px solid #a9b9d4;
+        color: inherit;
+        background: white;
+      }
+      button:hover {
+        filter: brightness(1.09);
+      }
+      button:active {
+        transform: scale(0.98);
+      }
+      #sound,
+      #stop {
+        width: 100%;
+        background: #ba1c40;
+        font-size: 18px;
+      }
+      #stop {
+        background: #112746;
+      }
+      label {
+        display: block;
+        font-weight: 700;
+        margin: 22px 0 8px;
+      }
+      output {
+        display: block;
+        margin: 17px 0 10px;
+        text-align: center;
+        background: #e1ebfe;
+        border-radius: 12px;
+        padding: 17px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      main.ring output {
+        background: #ffe1e3;
+        color: #a31130;
+      }
+      main.ring {
+        outline: 5px solid #fc8894;
+      }
+      footer {
+        margin-top: 22px;
+        border-top: 1px solid #d7dfec;
+        padding-top: 15px;
+      }
+      [hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span><b>✓</b>SafeStep</span><small>Works offline</small>
+      </header>
+      <h1>Local alarm</h1>
+      <p>Start with low volume. Plays a loud military-base style siren (~10 seconds) on this device only.</p>
+      <button id="sound">Sound alarm now</button>
+      <label for="delay">Safety check reminder</label>
+      <section>
+        <select id="delay">
+          <option value="10">10 seconds</option>
+          <option value="60">1 minute</option>
+          <option value="300">5 minutes</option>
+          <option value="900">15 minutes</option>
+          <option value="1800">30 minutes</option>
+        </select>
+        <button id="start">Set timer</button>
+      </section>
+      <output role="status" id="state">Ready</output>
+      <button id="stop" hidden>Stop alarm</button>
+      <footer>
+        Keep this page open and your device awake. Muting, locking or closing the browser can interrupt the
+        alarm. This file receives no weather updates and contacts nobody.
+      </footer>
+    </main>
+    <script>
+      "use strict";
+      // A finite two-tone signal, synthesized locally. No media downloads or looping sirens.
+      class LocalSignal {
+        constructor() {
+          this.output = null;
+          this.player = null;
+        }
+        unlock() {
+          try {
+            if (!this.output || this.output.state === "closed") this.output = new AudioContext();
+            if (this.output.state !== "running") this.output.resume().catch(() => {});
+            return true;
+          } catch {
+            return false;
+          }
+        }
+        stop() {
+          if (this.player) {
+            this.player.disconnect();
+            this.player = null;
+          }
+        }
+        play(short = false) {
+          this.stop();
+          if (!this.unlock()) return false;
+          const audio = this.output;
+          const comp = audio.createDynamicsCompressor();
+          comp.threshold.value = -16;
+          comp.knee.value = 12;
+          comp.ratio.value = 8;
+          comp.attack.value = 0.005;
+          comp.release.value = 0.12;
+          const master = audio.createGain();
+          master.gain.value = short ? 0.15 : 0.85;
+          master.connect(comp);
+          comp.connect(audio.destination);
+          this.player = comp;
+
+          const filter = audio.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.value = 1800;
+          filter.Q.value = 3.2;
+          filter.connect(master);
+
+          const oscA = audio.createOscillator();
+          const oscB = audio.createOscillator();
+          const oscSub = audio.createOscillator();
+          const gA = audio.createGain();
+          const gB = audio.createGain();
+          const gSub = audio.createGain();
+          oscA.type = "sawtooth";
+          oscB.type = "square";
+          oscSub.type = "sawtooth";
+          gA.gain.value = 0.48;
+          gB.gain.value = 0.32;
+          gSub.gain.value = 0.25;
+
+          const t0 = audio.currentTime + 0.02;
+          const env = audio.createGain();
+          env.gain.setValueAtTime(0.001, t0);
+          env.gain.linearRampToValueAtTime(1.0, t0 + 0.18);
+
+          let cursor = t0;
+          for (let w = 0; w < 3; w++) {
+            oscA.frequency.setValueAtTime(280, cursor);
+            oscB.frequency.setValueAtTime(282, cursor);
+            oscSub.frequency.setValueAtTime(140, cursor);
+            filter.frequency.setValueAtTime(750, cursor);
+
+            oscA.frequency.exponentialRampToValueAtTime(920, cursor + 1.15);
+            oscB.frequency.exponentialRampToValueAtTime(926, cursor + 1.15);
+            oscSub.frequency.exponentialRampToValueAtTime(460, cursor + 1.15);
+            filter.frequency.exponentialRampToValueAtTime(2400, cursor + 1.15);
+
+            oscA.frequency.exponentialRampToValueAtTime(300, cursor + 2.35);
+            oscB.frequency.exponentialRampToValueAtTime(302, cursor + 2.35);
+            oscSub.frequency.exponentialRampToValueAtTime(150, cursor + 2.35);
+            filter.frequency.exponentialRampToValueAtTime(820, cursor + 2.35);
+            cursor += 2.4;
+          }
+          for (let k = 0; k < 4; k++) {
+            env.gain.setValueAtTime(0.05, cursor);
+            env.gain.linearRampToValueAtTime(1.0, cursor + 0.04);
+            oscA.frequency.setValueAtTime(520, cursor);
+            oscB.frequency.setValueAtTime(780, cursor);
+            oscSub.frequency.setValueAtTime(260, cursor);
+            filter.frequency.setValueAtTime(2200, cursor);
+            cursor += 0.42;
+            env.gain.setValueAtTime(1.0, cursor);
+            env.gain.linearRampToValueAtTime(0.05, cursor + 0.06);
+            cursor += 0.16;
+          }
+          env.gain.setValueAtTime(0.05, cursor);
+          env.gain.exponentialRampToValueAtTime(0.001, cursor + 0.25);
+          const stopAt = cursor + 0.3;
+
+          oscA.connect(gA);
+          oscB.connect(gB);
+          oscSub.connect(gSub);
+          gA.connect(env);
+          gB.connect(env);
+          gSub.connect(env);
+          env.connect(filter);
+
+          oscA.start(t0);
+          oscB.start(t0);
+          oscSub.start(t0);
+          oscA.stop(stopAt);
+          oscB.stop(stopAt);
+          oscSub.stop(stopAt);
+          oscA.onended = () => {
+            if (this.player === comp) this.stop();
+          };
+          return true;
+        }
+      }
+
+      const el = (id) => document.getElementById(id),
+        signal = new LocalSignal();
+      let deadline = 0,
+        ringing = false;
+      function reset() {
+        signal.stop();
+        deadline = 0;
+        ringing = false;
+        document.querySelector("main").classList.remove("ring");
+        el("stop").hidden = true;
+        el("state").textContent = "Ready";
+        el("start").disabled = false;
+        el("start").textContent = "Set timer";
+        document.title = "SafeStep • Offline alarm";
+      }
+      function alertNow(label) {
+        reset();
+        ringing = true;
+        document.querySelector("main").classList.add("ring");
+        el("state").textContent = document.title = label;
+        el("stop").textContent = "Stop and dismiss";
+        el("stop").hidden = false;
+        el("stop").focus();
+        el("start").disabled = true;
+        signal.play();
+        setTimeout(() => {
+          if (ringing && signal.output?.state !== "running") {
+            signal.stop();
+            el("state").textContent = label + " • Sound blocked by browser";
+          }
+        }, 350);
+      }
+      function tick() {
+        if (!deadline) return;
+        const sec = Math.ceil((deadline - Date.now()) / 1000);
+        if (sec <= 0) {
+          alertNow("Safety check reminder");
+          return;
+        }
+        el("state").textContent =
+          "Reminder in " + Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+      }
+      el("sound").onclick = () => alertNow("Local alarm");
+      el("start").onclick = () => {
+        reset();
+        signal.unlock();
+        deadline = Date.now() + 1000 * Number(el("delay").value);
+        el("start").textContent = "Restart";
+        el("stop").textContent = "Cancel timer";
+        el("stop").hidden = false;
+        tick();
+      };
+      el("stop").onclick = reset;
+      window.addEventListener("pagehide", reset);
+      document.addEventListener("visibilitychange", tick);
+      setInterval(tick, 250);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#e9f5f2" />
+    <title>SafeStep · Volunteer portal</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+    <link rel="stylesheet" href="/static/css/operations.css" />
+    <script defer src="/static/js/operations.js"></script>
+    <script defer src="/static/js/volunteer.js"></script>
+  </head>
+  <body class="vol">
+    <header class="line">
+      <a class="brand" href="/"><span data-icon="brand"></span>SafeStep</a>
+      <div class="line">
+        <a href="/">Citizen view</a>
+        <a href="/coordinator?tab=volunteers">Manage volunteers</a>
+      </div>
+    </header>
+    <main>
+      <section class="poster">
+        <span class="eyebrow">Volunteer portal &nbsp; / &nbsp; Local demo</span>
+        <h1 id="posterTitle">Help your<br />neighbours.</h1>
+        <p id="posterCopy">
+          Join the practice roster for your city. A coordinator reviews each profile before assigning a task.
+        </p>
+        <svg viewBox="0 0 500 300" role="img" aria-label="A community by a coastal bridge at sunrise">
+          <defs>
+            <linearGradient id="bay" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#95dcd2" />
+              <stop offset="1" stop-color="#58bdb4" />
+            </linearGradient>
+            <pattern id="windows" width="14" height="16" patternUnits="userSpaceOnUse">
+              <path d="M3 5h6v7H3z" fill="#b2eee2" opacity=".6" />
+            </pattern>
+          </defs>
+          <circle cx="350" cy="112" r="82" fill="#ffd585" />
+          <path
+            fill="none"
+            stroke="#8bfff1"
+            stroke-linecap="round"
+            stroke-width="2.7"
+            d="M230 55q8-4 16 5 3-10 13-11M266 24q8-5 15 3 5-11 13-10M128 102q12-4 18 3 7-11 15-8"
+          />
+          <path fill="#47b4ac" d="M0 74l44 20 66 40 76 4 72-25 60 19 120-52 62-8v120H0z" />
+          <path
+            fill="#147878"
+            d="M0 180V55h20v30h25v51h17V99h30v54h47v-18h23v28h99v-25h21v20h35v-35h15v-14h22v36h22v-18h44V88h19V51h16v43h19V49h26v148H0z"
+          />
+          <path
+            fill="url(#windows)"
+            d="M0 70h14v98H0zM66 108h22v65H66zM334 120h19v46h-19zM445 60h9v111h-9zM477 58h23v126h-23z"
+          />
+          <path fill="url(#bay)" d="M0 177h500v123H0z" />
+          <path
+            stroke="#d2fff8"
+            stroke-width="3"
+            d="M73 231h148m67-18h36m-35 39h95m-291 12h74m225-25h63M50 218h24"
+          />
+          <g stroke="#bcfff7" stroke-width="2" fill="none">
+            <path
+              d="M6 181L135 65l125 120M40 181l95-116 92 120M80 181l55-116 62 120M213 185l98-95 99 95M245 185l66-95 66 95M270 185l41-95 30 95"
+            />
+            <path d="M123 198l12-140 12 140M302 198l9-122 10 122" stroke-width="6" />
+          </g>
+          <path stroke="#073c49" stroke-width="7" d="M0 182h500M121 198h28m149 0h27" />
+          <path fill="#0a565a" d="M0 150h34v50h24v17h24v22h40v51H0zM500 166h-36v40h-25v25h-34v53h95z" />
+          <path fill="#073c49" d="M0 187l120 63 119 26 69-6 70-26 122-33v89H0z" />
+        </svg>
+      </section>
+      <section class="paper" id="registerCard">
+        <div class="line">
+          <span class="eyebrow">Volunteer portal</span><a href="/coordinator?tab=watch">Watch Agent ↗</a>
+        </div>
+        <details class="privateLogin">
+          <summary>Already verified? Open my tasks</summary>
+          <form id="openAssignment" autocomplete="off">
+            <label for="privateLink">Private volunteer link from your coordinator</label>
+            <input
+              type="password"
+              id="privateLink"
+              autocomplete="off"
+              required
+              placeholder="Paste your full link here"
+            />
+            <button class="wide btn-primary">Open my tasks</button>
+            <p id="privateError" role="alert"></p>
+          </form>
+        </details>
+        <h2>Join the team</h2>
+        <p class="notice">Use fictional details only. No emergency services will be contacted.</p>
+        <form id="volRegForm" autocomplete="off">
+          <label for="volName">Display name</label>
+          <input id="volName" required maxlength="100" placeholder="Sample volunteer" />
+          <label for="volPhone">Demo phone number</label>
+          <input id="volPhone" required maxlength="30" minlength="5" type="tel" placeholder="0000000000" />
+          <label for="volLocation">Your city</label>
+          <select id="volLocation" required></select>
+          <fieldset>
+            <legend>Choose your skills</legend>
+            <div class="skills">
+              <label><input type="checkbox" name="skill" value="medical" />Medical</label>
+              <label><input type="checkbox" name="skill" value="rescue" />Rescue</label>
+              <label><input type="checkbox" name="skill" value="water" />Water</label>
+              <label><input type="checkbox" name="skill" value="shelter" />Shelter</label>
+              <label><input type="checkbox" name="skill" value="supplies" />Supplies</label>
+              <label><input type="checkbox" name="skill" value="other" />General</label>
+            </div>
+          </fieldset>
+          <label class="consent"
+            ><input type="checkbox" id="volConsent" required />I agree to share these details with the local
+            coordinator and receive practice assignments.</label
+          >
+          <button id="volRegBtn" class="btn-primary wide">
+            Register volunteer <span data-icon="arrow"></span>
+          </button>
+        </form>
+        <div id="volRegStatus" role="status"></div>
+        <button id="another" class="btn-outline wide" hidden>Register another volunteer</button>
+      </section>
+      <section class="paper" id="tasksCard" hidden>
+        <span class="eyebrow">Private workspace</span>
+        <h2 id="volHeaderName">Assigned tasks</h2>
+        <p class="meta" id="volHeaderMeta"></p>
+        <p class="notice">
+          Practice assignments only. Never travel to an incident or attempt a rescue based on this demo.
+        </p>
+        <p id="tasksError" role="alert"></p>
+        <div id="tasksList"></div>
+        <p id="response" role="status"></p>
+        <div class="line">
+          <button id="refreshTasksBtn" class="btn-outline">Refresh tasks</button>
+          <a href="/volunteer">Exit private view</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

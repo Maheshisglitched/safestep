@@ -1,0 +1,449 @@
+{
+  "roles": [
+    { "id": "resident", "label": { "en": "Resident", "hi": "निवासी", "mr": "रहिवासी" } },
+    { "id": "commuter", "label": { "en": "Commuter", "hi": "यात्री", "mr": "प्रवासी" } },
+    { "id": "farmer", "label": { "en": "Farmer", "hi": "किसान", "mr": "शेतकरी" } },
+    { "id": "elderly", "label": { "en": "Elderly", "hi": "बुजुर्ग", "mr": "ज्येष्ठ नागरिक" } }
+  ],
+  "actions": [
+    {
+      "id": "ff_higher_ground",
+      "hazard": "flash_flood",
+      "roles": ["resident", "commuter", "farmer", "elderly"],
+      "urgency": "high",
+      "icon": "water",
+      "text": {
+        "en": "Move to higher ground away from drains, low-lying roads, and riverbanks.",
+        "hi": "नालों, निचली सड़कों और नदी किनारों से दूर ऊंचे स्थान पर जाएं।",
+        "mr": "नाले, सखल रस्ते आणि नदीकाठांपासून दूर उंच जागेवर जा."
+      }
+    },
+    {
+      "id": "ff_avoid_water",
+      "hazard": "flash_flood",
+      "roles": ["resident", "commuter", "farmer", "elderly"],
+      "urgency": "high",
+      "icon": "warning",
+      "text": {
+        "en": "Do not walk or drive through moving floodwater or submerged underpasses.",
+        "hi": "बहते पानी या डूबे हुए अंडरपास से पैदल या वाहन से न गुजरें।",
+        "mr": "वाहत्या पाण्यातून किंवा पाण्याखालील अंडरपासमधून चालू अथवा वाहन चालवू नका."
+      }
+    },
+    {
+      "id": "ff_emergency_kit",
+      "hazard": "flash_flood",
+      "roles": ["resident", "elderly"],
+      "urgency": "medium",
+      "icon": "bag",
+      "text": {
+        "en": "Keep phone charged, drinking water, medicines, and ID documents in a waterproof bag.",
+        "hi": "फोन चार्ज रखें तथा पीने का पानी, दवाइयां और पहचान पत्र वाटरप्रूफ बैग में रखें।",
+        "mr": "फोन चार्ज ठेवा आणि पिण्याचे पाणी, औषधे व ओळखपत्रे वॉटरप्रूफ बॅगमध्ये ठेवा."
+      }
+    },
+    {
+      "id": "ff_check_neighbors",
+      "hazard": "flash_flood",
+      "roles": ["resident", "elderly"],
+      "urgency": "medium",
+      "icon": "people",
+      "text": {
+        "en": "Check on elderly neighbors and unplug ground-level electrical appliances.",
+        "hi": "बुजुर्ग पड़ोसियों का हालचाल लें और निचले बिजली उपकरणों के प्लग निकाल दें।",
+        "mr": "ज्येष्ठ शेजाऱ्यांची चौकशी करा आणि जमिनीवरील विद्युत उपकरणांचे प्लग काढा."
+      }
+    },
+    {
+      "id": "ff_commuter_routes",
+      "hazard": "flash_flood",
+      "roles": ["commuter"],
+      "urgency": "high",
+      "icon": "warning",
+      "text": {
+        "en": "Delay non-essential travel and check local transit alerts for waterlogged routes.",
+        "hi": "गैर-ज़रूरी यात्रा टालें और जलभराव वाले मार्गों के लिए स्थानीय ट्रैफिक अलर्ट देखें।",
+        "mr": "अनावश्यक प्रवास टाळा आणि पाणी साचलेल्या मार्गांसाठी स्थानिक वाहतूक सूचना तपासा."
+      }
+    },
+    {
+      "id": "ff_farmer_livestock",
+      "hazard": "flash_flood",
+      "roles": ["farmer"],
+      "urgency": "high",
+      "icon": "home",
+      "text": {
+        "en": "Move livestock, seeds, and electrical pumps to elevated, covered ground.",
+        "hi": "मवेशियों, बीजों और बिजली के पंपों को ऊंचे और सुरक्षित स्थान पर ले जाएं।",
+        "mr": "जनावरे, बियाणे आणि विद्युत पंप उंच व सुरक्षित जागेवर हलवा."
+      }
+    },
+    {
+      "id": "hw_hydrate",
+      "hazard": "heatwave",
+      "roles": ["resident", "commuter", "farmer", "elderly"],
+      "urgency": "high",
+      "icon": "water",
+      "text": {
+        "en": "Drink water or ORS frequently even if you do not feel thirsty.",
+        "hi": "प्यास न लगने पर भी बार-बार पानी या ओआरएस (ORS) पिएं।",
+        "mr": "तहान नसली तरी वारंवार पाणी किंवा ओआरएस (ORS) प्या."
+      }
+    },
+    {
+      "id": "hw_stay_indoors",
+      "hazard": "heatwave",
+      "roles": ["resident", "elderly"],
+      "urgency": "high",
+      "icon": "sun",
+      "text": {
+        "en": "Stay indoors or in shade between 12 PM and 4 PM and avoid heavy outdoor work.",
+        "hi": "दोपहर 12 से शाम 4 बजे के बीच घर के अंदर या छाया में रहें और भारी बाहरी काम न करें।",
+        "mr": "दुपारी 12 ते 4 या वेळेत घरात किंवा सावलीत राहा आणि कष्टाची बाहेरील कामे टाळा."
+      }
+    },
+    {
+      "id": "hw_cool_shelter",
+      "hazard": "heatwave",
+      "roles": ["resident", "commuter", "elderly"],
+      "urgency": "medium",
+      "icon": "home",
+      "text": {
+        "en": "Use wet cloths or cool rooms and watch for dizziness, nausea, or confusion.",
+        "hi": "गीले कपड़े या ठंडे कमरे का उपयोग करें और चक्कर, जी मिचलाने या भ्रम पर ध्यान दें।",
+        "mr": "ओले कापड किंवा थंड खोली वापरा आणि चक्कर, मळमळ किंवा गोंधळ यांकडे लक्ष द्या."
+      }
+    },
+    {
+      "id": "hw_check_vulnerable",
+      "hazard": "heatwave",
+      "roles": ["resident", "elderly"],
+      "urgency": "medium",
+      "icon": "people",
+      "text": {
+        "en": "Check on children, outdoor workers, and elderly residents twice a day.",
+        "hi": "बच्चों, बाहर काम करने वालों और बुजुर्गों का दिन में दो बार हालचाल लें।",
+        "mr": "लहान मुले, बाहेर काम करणारे आणि ज्येष्ठांची दिवसातून दोनदा चौकशी करा."
+      }
+    },
+    {
+      "id": "hw_commuter_shade",
+      "hazard": "heatwave",
+      "roles": ["commuter"],
+      "urgency": "high",
+      "icon": "sun",
+      "text": {
+        "en": "Carry a water bottle and cap, and travel before 11 AM or after 5 PM when possible.",
+        "hi": "पानी की बोतल और टोपी साथ रखें तथा संभव हो तो सुबह 11 बजे से पहले या शाम 5 बजे के बाद यात्रा करें।",
+        "mr": "पाण्याची बाटली व टोपी सोबत ठेवा आणि शक्यतो सकाळी 11 पूर्वी किंवा संध्याकाळी 5 नंतर प्रवास करा."
+      }
+    },
+    {
+      "id": "hw_farmer_hours",
+      "hazard": "heatwave",
+      "roles": ["farmer"],
+      "urgency": "high",
+      "icon": "sun",
+      "text": {
+        "en": "Shift field work to early morning or late afternoon and keep shade and water for livestock.",
+        "hi": "खेत का काम सुबह जल्दी या देर शाम करें और मवेशियों के लिए छाया व पानी की व्यवस्था रखें।",
+        "mr": "शेतीची कामे पहाटे किंवा संध्याकाळी करा आणि जनावरांसाठी सावली व पाण्याची सोय ठेवा."
+      }
+    },
+    {
+      "id": "hw_farmer_mulch",
+      "hazard": "heatwave",
+      "roles": ["farmer"],
+      "urgency": "medium",
+      "icon": "water",
+      "text": {
+        "en": "Irrigate crops during cooler evening hours to reduce evaporation loss.",
+        "hi": "वाष्पीकरण से पानी का नुकसान कम करने के लिए शाम के ठंडे समय में सिंचाई करें।",
+        "mr": "बाष्पीभवन कमी करण्यासाठी संध्याकाळच्या थंड वेळेत पिकांना पाणी द्या."
+      }
+    },
+    {
+      "id": "sm_n95_mask",
+      "hazard": "smog",
+      "roles": ["resident", "commuter", "farmer", "elderly"],
+      "urgency": "high",
+      "icon": "mask",
+      "text": {
+        "en": "Wear a fitted N95 mask whenever stepping outdoors.",
+        "hi": "बाहर निकलते समय हमेशा अच्छी फिटिंग वाला N95 मास्क पहनें।",
+        "mr": "घराबाहेर पडताना नेहमी नीट बसणारा N95 मास्क वापरा."
+      }
+    },
+    {
+      "id": "sm_limit_outdoor",
+      "hazard": "smog",
+      "roles": ["resident", "commuter", "farmer"],
+      "urgency": "high",
+      "icon": "lungs",
+      "text": {
+        "en": "Avoid outdoor jogging, cycling, and heavy exercise, especially early morning and evening.",
+        "hi": "सुबह और शाम के समय विशेष रूप से बाहर दौड़ने, साइकिल चलाने और भारी व्यायाम से बचें।",
+        "mr": "सकाळी आणि संध्याकाळी विशेषतः बाहेर धावणे, सायकलिंग व कठीण व्यायाम टाळा."
+      }
+    },
+    {
+      "id": "sm_windows_closed",
+      "hazard": "smog",
+      "roles": ["resident", "elderly"],
+      "urgency": "medium",
+      "icon": "home",
+      "text": {
+        "en": "Keep windows and doors closed during peak smog hours and protect sensitive groups.",
+        "hi": "अधिक स्मॉग के समय खिड़कियां-दरवाजे बंद रखें और संवेदनशील लोगों की सुरक्षा करें।",
+        "mr": "प्रदूषणाची तीव्रता जास्त असताना खिडक्या-दारं बंद ठेवा व संवेदनशील व्यक्तींची काळजी घ्या."
+      }
+    },
+    {
+      "id": "sm_inhalers",
+      "hazard": "smog",
+      "roles": ["resident", "elderly", "commuter"],
+      "urgency": "medium",
+      "icon": "med",
+      "text": {
+        "en": "Keep asthma inhalers and prescribed medications close at hand.",
+        "hi": "अस्थमा इनहेलर और डॉक्टर द्वारा दी गई दवाइयां अपने पास रखें।",
+        "mr": "दमा इनहेलर आणि डॉक्टरांनी दिलेली औषधे जवळ ठेवा."
+      }
+    },
+    {
+      "id": "sm_farmer_no_burn",
+      "hazard": "smog",
+      "roles": ["farmer"],
+      "urgency": "high",
+      "icon": "warning",
+      "text": {
+        "en": "Avoid burning crop residue or dry leaves during high PM2.5 days.",
+        "hi": "अधिक PM2.5 वाले दिनों में फसल अवशेष या सूखे पत्ते न जलाएं।",
+        "mr": "जास्त PM2.5 असलेल्या दिवसांत पिकांचे अवशेष किंवा वाळलेला पालापाचोळा जाळू नका."
+      }
+    },
+    {
+      "id": "ws_conserve",
+      "hazard": "water_scarcity",
+      "roles": ["resident", "commuter", "elderly"],
+      "urgency": "high",
+      "icon": "water",
+      "text": {
+        "en": "Prioritize drinking and cooking water and pause non-essential washing or gardening.",
+        "hi": "पीने और खाना बनाने के पानी को प्राथमिकता दें; गैर-ज़रूरी धुलाई या सिंचाई रोकें।",
+        "mr": "पिण्यासाठी आणि स्वयंपाकाच्या पाण्याला प्राधान्य द्या; अनावश्यक धुणे किंवा बागकाम थांबवा."
+      }
+    },
+    {
+      "id": "ws_safe_storage",
+      "hazard": "water_scarcity",
+      "roles": ["resident", "elderly", "commuter"],
+      "urgency": "high",
+      "icon": "shield",
+      "text": {
+        "en": "Store clean water in covered containers and boil or filter drinking water if unsure.",
+        "hi": "साफ पानी ढके हुए बर्तनों में रखें और संदेह होने पर पीने का पानी उबालकर या छानकर पिएं।",
+        "mr": "स्वच्छ पाणी झाकलेल्या भांड्यात साठवा व शंका असल्यास पिण्याचे पाणी उकळून किंवा गाळून प्या."
+      }
+    },
+    {
+      "id": "ws_report_leaks",
+      "hazard": "water_scarcity",
+      "roles": ["resident", "commuter", "farmer"],
+      "urgency": "medium",
+      "icon": "warning",
+      "text": {
+        "en": "Report broken pipes, dry taps, or tanker needs via the 'I need help' button.",
+        "hi": "टूटी पाइपलाइन, सूखे नल या टैंकर की ज़रूरत 'मुझे मदद चाहिए' बटन से बताएं।",
+        "mr": "तुटलेल्या पाइप, कोरडे नळ किंवा टँकरची गरज 'मला मदत हवी आहे' बटनाद्वारे कळवा."
+      }
+    },
+    {
+      "id": "ws_share_schedule",
+      "hazard": "water_scarcity",
+      "roles": ["resident", "elderly"],
+      "urgency": "medium",
+      "icon": "people",
+      "text": {
+        "en": "Track local water supply schedules and help elderly households store water safely.",
+        "hi": "स्थानीय जलापूर्ति समय का ध्यान रखें और बुजुर्ग परिवारों की पानी भरने में मदद करें।",
+        "mr": "स्थानिक पाणीपुरवठा वेळेची नोंद ठेवा आणि ज्येष्ठ कुटुंबांना पाणी साठवण्यास मदत करा."
+      }
+    },
+    {
+      "id": "ws_farmer_drip",
+      "hazard": "water_scarcity",
+      "roles": ["farmer"],
+      "urgency": "high",
+      "icon": "water",
+      "text": {
+        "en": "Use drip irrigation or mulching and prioritize water for young crops and livestock.",
+        "hi": "ड्रिप सिंचाई या मल्चिंग का उपयोग करें और नई फसलों व मवेशियों को पानी की प्राथमिकता दें।",
+        "mr": "ठिबक सिंचन किंवा आच्छादनाचा वापर करा आणि लहान पिकांना व जनावरांना प्राधान्य द्या."
+      }
+    },
+    {
+      "id": "ws_farmer_check_storage",
+      "hazard": "water_scarcity",
+      "roles": ["farmer"],
+      "urgency": "medium",
+      "icon": "shield",
+      "text": {
+        "en": "Inspect farm tanks and pipes for leaks to preserve stored water reserves.",
+        "hi": "संचित पानी बचाने के लिए खेत के टैंक और पाइपों में रिसाव की जांच करें।",
+        "mr": "साठवलेले पाणी वाचवण्यासाठी शेतातील टाक्या आणि पाइपमधील गळती तपासा."
+      }
+    },
+    {
+      "id": "gen_stay_informed",
+      "hazard": "general",
+      "roles": ["resident", "commuter"],
+      "urgency": "low",
+      "icon": "info",
+      "text": {
+        "en": "Check SafeStep updates before long travel or outdoor community events.",
+        "hi": "लंबी यात्रा या बाहरी कार्यक्रम से पहले SafeStep अपडेट देखें।",
+        "mr": "लांबच्या प्रवासापूर्वी किंवा बाहेरील कार्यक्रमापूर्वी SafeStep अपडेट तपासा."
+      }
+    },
+    {
+      "id": "gen_prepare_contacts",
+      "hazard": "general",
+      "roles": ["resident", "commuter", "farmer", "elderly"],
+      "urgency": "low",
+      "icon": "phone",
+      "text": {
+        "en": "Save local emergency contacts and your nearest community shelter location.",
+        "hi": "स्थानीय आपातकालीन नंबर और नज़दीकी आश्रय स्थल की जानकारी सेव रखें।",
+        "mr": "स्थानिक आपत्कालीन संपर्क क्रमांक आणि जवळचे निवारा केंद्र सेव्ह करून ठेवा."
+      }
+    },
+    {
+      "id": "gen_help_ready",
+      "hazard": "general",
+      "roles": ["resident", "elderly"],
+      "urgency": "low",
+      "icon": "people",
+      "text": {
+        "en": "Use the 'I need help' button anytime to alert local community coordinators.",
+        "hi": "स्थानीय समन्वयकों को सूचित करने के लिए कभी भी 'मुझे मदद चाहिए' बटन का उपयोग करें।",
+        "mr": "स्थानिक समन्वयकांना कळवण्यासाठी कधीही 'मला मदत हवी आहे' बटनाचा वापर करा."
+      }
+    },
+    {
+      "id": "gen_commuter_plan",
+      "hazard": "general",
+      "roles": ["commuter"],
+      "urgency": "low",
+      "icon": "info",
+      "text": {
+        "en": "Keep a spare bottle of water and phone power bank in your daily commute bag.",
+        "hi": "अपने दैनिक यात्रा बैग में पानी की बोतल और फोन पावर बैंक साथ रखें।",
+        "mr": "दैनिक प्रवासाच्या बॅगेत पाण्याची बाटली आणि फोन पॉवर बँक ठेवा."
+      }
+    },
+    {
+      "id": "gen_commuter_alerts",
+      "hazard": "general",
+      "roles": ["commuter"],
+      "urgency": "low",
+      "icon": "warning",
+      "text": {
+        "en": "Note shaded rest stops and safe transit points along your usual route.",
+        "hi": "अपने नियमित मार्ग पर छायादार विश्राम स्थल और सुरक्षित ट्रांजिट पॉइंट याद रखें।",
+        "mr": "नेहमीच्या मार्गावरील सावलीची ठिकाणे आणि सुरक्षित थांबे लक्षात ठेवा."
+      }
+    },
+    {
+      "id": "gen_farmer_forecast",
+      "hazard": "general",
+      "roles": ["farmer"],
+      "urgency": "low",
+      "icon": "info",
+      "text": {
+        "en": "Review the next 24-hour rain and heat forecast before spraying or harvesting.",
+        "hi": "छिड़काव या कटाई से पहले अगले 24 घंटे का बारिश और गर्मी का पूर्वानुमान देखें।",
+        "mr": "फवारणी किंवा कापणीपूर्वी पुढील 24 तासांचा पाऊस व उष्णतेचा अंदाज तपासा."
+      }
+    },
+    {
+      "id": "gen_farmer_drainage",
+      "hazard": "general",
+      "roles": ["farmer"],
+      "urgency": "low",
+      "icon": "water",
+      "text": {
+        "en": "Keep field drainage channels clear and cover stored seeds from sudden moisture.",
+        "hi": "खेत की जल-निकासी नालियां साफ रखें और बीजों को अचानक नमी से बचाकर रखें।",
+        "mr": "शेतातील पाण्याचा निचरा होणारे चारी स्वच्छ ठेवा आणि बियाणे ओलाव्यापासून सुरक्षित ठेवा."
+      }
+    },
+    {
+      "id": "gen_elderly_meds",
+      "hazard": "general",
+      "roles": ["elderly"],
+      "urgency": "low",
+      "icon": "med",
+      "text": {
+        "en": "Keep a 3-day supply of essential medicines and a written contact card handy.",
+        "hi": "ज़रूरी दवाइयों का 3 दिन का स्टॉक और लिखा हुआ संपर्क कार्ड पास रखें।",
+        "mr": "आवश्यक औषधांचा 3 दिवसांचा साठा आणि संपर्क क्रमांकाचे कार्ड जवळ ठेवा."
+      }
+    },
+    {
+      "id": "gen_elderly_hydrate",
+      "hazard": "general",
+      "roles": ["elderly"],
+      "urgency": "low",
+      "icon": "water",
+      "text": {
+        "en": "Drink regular sips of clean water and keep a charged torch near your bed.",
+        "hi": "नियमित रूप से साफ पानी पिएं और बिस्तर के पास चार्ज की हुई टॉर्च रखें।",
+        "mr": "नियमित स्वच्छ पाणी प्या आणि अंथरुणाजवळ चार्ज केलेला टॉर्च ठेवा."
+      }
+    }
+  ],
+  "hazard_labels": {
+    "flash_flood": {
+      "en": "Flash flood potential",
+      "hi": "अचानक बाढ़ की संभावना",
+      "mr": "अचानक पुराची शक्यता"
+    },
+    "heatwave": {
+      "en": "Heatwave",
+      "hi": "लू (हीटवेव)",
+      "mr": "उष्णतेची लाट"
+    },
+    "smog": {
+      "en": "Smog / Poor Air Quality",
+      "hi": "स्मॉग / खराब हवा गुणवत्ता",
+      "mr": "धुकं / खराब हवेची गुणवत्ता"
+    },
+    "water_scarcity": {
+      "en": "Water Scarcity (Demo Indicator)",
+      "hi": "जल संकट (डेमो संकेतक)",
+      "mr": "पाणी टंचाई (डेमो निर्देशक)"
+    },
+    "general": {
+      "en": "Below the tracked thresholds",
+      "hi": "निर्धारित सीमा से कम",
+      "mr": "निर्धारित मर्यादेपेक्षा कमी"
+    },
+    "unavailable": {
+      "en": "Data unavailable",
+      "hi": "डेटा उपलब्ध नहीं है",
+      "mr": "डेटा उपलब्ध नाही"
+    }
+  },
+  "risk_labels": {
+    "Low": { "en": "Low", "hi": "कम", "mr": "कमी" },
+    "Moderate": { "en": "Moderate", "hi": "मध्यम", "mr": "मध्यम" },
+    "High": { "en": "High", "hi": "उच्च", "mr": "उच्च" },
+    "Severe": { "en": "Severe", "hi": "गंभीर", "mr": "तीव्र" },
+    "Data unavailable": {
+      "en": "Data unavailable",
+      "hi": "डेटा उपलब्ध नहीं है",
+      "mr": "डेटा उपलब्ध नाही"
+    }
+  }
+}

@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#091420" />
+    <title>SafeStep · Coordinator</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+    <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="/static/css/operations.css" />
+    <script defer src="/static/vendor/leaflet/leaflet.js"></script>
+    <script defer src="/static/js/operations.js"></script>
+    <script defer src="/static/js/coordinator.js"></script>
+  </head>
+  <body class="ops">
+    <div id="pinCard" class="gate">
+      <div class="gate-art" aria-hidden="true">
+        <div class="radar"><i></i><i></i><i></i><i></i></div>
+        <span class="eyebrow">SafeStep &nbsp; / &nbsp; Operations</span>
+        <h1>Community<br />safety desk</h1>
+        <p>Review local risks, coordinate volunteers and track requests for help.</p>
+      </div>
+      <form id="pinForm">
+        <a class="brand" href="/"><span data-icon="brand"></span>SafeStep</a>
+        <h2 id="gateTitle">Coordinator sign-in</h2>
+        <p class="muted">Local demo · No external dispatch</p>
+        <p class="meta">Your PIN is in the local .env file under COORDINATOR_PIN.</p>
+        <label for="pinInput">Coordinator PIN</label>
+        <input
+          id="pinInput"
+          type="password"
+          required
+          autocomplete="current-password"
+          maxlength="128"
+          autofocus
+        />
+        <button id="savePinBtn" class="btn-primary">Unlock workspace <span data-icon="arrow"></span></button>
+        <p id="pinError" role="alert"></p>
+        <details>
+          <summary>Where do I find the PIN?</summary>
+          <p>
+            Use the COORDINATOR_PIN saved in the project's local <code>.env</code> file. Restart the server if
+            you change it.
+          </p>
+        </details>
+        <div class="line"><a href="/">Citizen view</a><a href="/volunteer">Volunteer portal</a></div>
+      </form>
+    </div>
+    <div id="console" class="shell" hidden>
+      <aside>
+        <a class="brand" href="/"><span data-icon="brand"></span>SafeStep</a>
+        <span class="eyebrow">Coordinator</span>
+        <nav id="nav" aria-label="Coordinator sections">
+          <button data-page="overview"><span data-icon="grid"></span>Overview</button>
+          <button data-page="map"><span data-icon="map"></span>Risk map</button>
+          <button data-page="alerts"><span data-icon="bell"></span>Alert review</button>
+          <button data-page="requests"><span data-icon="pulse"></span>Help requests</button>
+          <button data-page="volunteers"><span data-icon="users"></span>Volunteers</button>
+          <button data-page="reports"><span data-icon="flag"></span>Community</button>
+          <button data-page="resources"><span data-icon="grid"></span>Resources</button>
+          <button data-page="watch"><span data-icon="eye"></span>Watch Agent</button>
+          <button data-page="audit"><span data-icon="list"></span>Audit log</button>
+          <button data-page="simulation"><span data-icon="play"></span>Simulation</button>
+        </nav>
+        <a href="/"><span data-icon="arrow"></span>Citizen view</a>
+        <button id="logout"><span data-icon="exit"></span>Sign out</button>
+      </aside>
+      <main>
+        <header class="line">
+          <div>
+            <span class="eyebrow demo">Local demo · No external dispatch</span>
+            <h1 id="pageTitle" tabindex="-1">Overview</h1>
+          </div>
+          <div class="line controls">
+            <span id="lastSync">Syncing…</span>
+            <select id="filterLocationSelect" aria-label="Filter by city"></select>
+            <button id="refresh" title="Refresh overview" aria-label="Refresh overview" class="btn-outline">
+              <span data-icon="refresh"></span>
+            </button>
+          </div>
+        </header>
+        <div id="errors" role="alert"></div>
+        <section id="quickTools" class="unit line" data-section="overview watch">
+          <div>
+            <span class="eyebrow">Automatic weather checks</span>
+            <h2 id="agentCountdown" role="status">Checking schedule…</h2>
+            <span class="meta" id="agentLast"></span>
+          </div>
+          <div class="line">
+            <button class="btn-outline" data-page="volunteers">Manage volunteers</button>
+            <button class="btn-primary" data-page="watch">Watch Agent</button>
+          </div>
+        </section>
+        <div id="metrics" data-section="overview"></div>
+        <div class="split">
+          <section class="unit mapunit" data-section="overview map">
+            <div class="line">
+              <h2>City risk map</h2>
+              <button id="toggleMap" class="btn-outline">Street map</button>
+            </div>
+            <div id="coordMap" class="coord-map" hidden></div>
+            <div id="mapFallback">
+              <div id="plot"></div>
+              <span class="meta"
+                >Approximate city positions · Diamonds show simulations · Latest plan per city</span
+              >
+            </div>
+            <p id="mapStatus" role="status"></p>
+            <div id="legend" class="line"></div>
+          </section>
+          <section class="unit" data-section="overview">
+            <div class="line">
+              <h2>Review queue</h2>
+              <span data-icon="pulse"></span>
+            </div>
+            <div id="queue"></div>
+            <button class="btn-primary wide" data-page="simulation">
+              Run a scenario <span data-icon="play"></span>
+            </button>
+          </section>
+        </div>
+        <section class="unit" data-section="overview map">
+          <div class="line">
+            <h2>City conditions</h2>
+            <span class="meta">Select a city to filter the desk</span>
+          </div>
+          <div id="cities"></div>
+        </section>
+        <section class="unit" data-section="alerts">
+          <div class="line">
+            <h2>Location-based emergency alert</h2>
+            <span class="tag red">Loud siren broadcast</span>
+          </div>
+          <p class="meta">
+            Send an immediate alert with the loud emergency siren to all open citizen dashboards in the selected
+            city (or all cities).
+          </p>
+          <form id="broadcastForm" class="controls-row">
+            <div class="field">
+              <label for="bcCity">Target location</label>
+              <select id="bcCity" required></select>
+            </div>
+            <div class="field">
+              <label for="bcSeverity">Severity</label>
+              <select id="bcSeverity">
+                <option value="Severe">Severe</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bcPreset">Disaster preset</label>
+              <select id="bcPreset">
+                <option value="">Custom alert</option>
+                <option value="Flash Flood">Flood / Flash Flood</option>
+                <option value="Earthquake">Earthquake</option>
+                <option value="Cyclone">Cyclone / Storm Surge</option>
+                <option value="Landslide">Landslide / Mudslide</option>
+                <option value="Heatwave">Heatwave</option>
+                <option value="Thunderstorm">Thunderstorm / Lightning</option>
+                <option value="Wildfire">Wildfire / Forest Fire</option>
+                <option value="Tsunami">Tsunami / Coastal Wave</option>
+                <option value="Drought">Drought / Water Scarcity</option>
+                <option value="Toxic Smog">Air Pollution / Toxic Smog</option>
+                <option value="Cold Wave">Cold Wave / Dense Fog</option>
+                <option value="Dust Storm">Dust Storm / Hailstorm</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bcTitle">Alert title</label>
+              <input id="bcTitle" required maxlength="140" placeholder="Flash flood warning" />
+            </div>
+            <div class="field">
+              <label for="bcMessage">Emergency message</label>
+              <input
+                id="bcMessage"
+                required
+                maxlength="500"
+                placeholder="Heavy waterlogging reported. Move to higher ground and dial 112 if trapped."
+              />
+            </div>
+            <button id="bcSendBtn" class="btn-danger">Send emergency alert</button>
+          </form>
+          <p id="bcStatus" role="status"></p>
+          <div id="bcActiveList"></div>
+        </section>
+        <section class="unit" data-section="alerts">
+          <h2>Awaiting approval</h2>
+          <div id="pendingList"></div>
+        </section>
+        <section class="unit" data-section="alerts">
+          <h2>Published plans</h2>
+          <p class="meta">Cancelling a plan withdraws that version. It does not declare the area safe.</p>
+          <div id="published"></div>
+        </section>
+        <section class="unit" data-section="requests">
+          <div class="line">
+            <h2>Request queue</h2>
+            <div class="btn-row">
+              <button type="button" id="autoAssignToggleBtn" class="btn-outline">Auto-assign new: OFF</button>
+              <button type="button" id="autoAssignNowBtn" class="btn-primary">Auto-assign nearest volunteers</button>
+            </div>
+          </div>
+          <p class="meta">
+            Matches open requests to the nearest available skill-matched volunteer (strict skill check for
+            medical &amp; rescue; verified real volunteers prioritized first).
+          </p>
+          <p id="autoAssignStatus" role="status"></p>
+          <div id="helpTableBody"></div>
+        </section>
+        <section class="unit" data-section="volunteers">
+          <div class="line">
+            <h2>Volunteer directory</h2>
+            <a href="/volunteer" target="_blank" rel="noopener noreferrer">Register a volunteer ↗</a>
+          </div>
+          <div class="btn-row" id="volunteerTabs">
+            <button data-vtab="pending">Pending</button>
+            <button data-vtab="available">Available</button>
+            <button data-vtab="busy">Busy</button>
+            <button data-vtab="revoked" id="vtabRevoked">Inactive / Rejected</button>
+            <button data-vtab="all">All</button>
+          </div>
+          <div id="volunteersTableBody"></div>
+        </section>
+        <section class="unit" data-section="reports">
+          <h2>Check-ins across plans</h2>
+          <div id="checkinCountsRow"></div>
+        </section>
+        <section class="unit" data-section="reports">
+          <h2>Community reports</h2>
+          <div id="reportsTableBody"></div>
+        </section>
+        <section class="unit" data-section="resources">
+          <h2>Practice directory</h2>
+          <p>
+            Use fictional examples only. These listings appear for one hour under Resources in the selected
+            city's Demo view.
+          </p>
+          <form id="directory" class="controls-row">
+            <div class="field">
+              <label for="resourceCity">City</label
+              ><select id="resourceCity" name="location" required></select>
+            </div>
+            <div class="field">
+              <label for="resourceKind">Category</label
+              ><select id="resourceKind" name="kind">
+                <option>Water</option>
+                <option>Shelter</option>
+                <option>Cooling centre</option>
+                <option>Supplies</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="resourceName">Practice site</label
+              ><input id="resourceName" name="name" placeholder="Training site A" required maxlength="100" />
+            </div>
+            <div class="field">
+              <label for="resourceInfo">Exercise notes</label
+              ><input id="resourceInfo" name="description" required maxlength="160" />
+            </div>
+            <button class="btn-primary">Add example</button>
+          </form>
+          <div id="resourceRows"></div>
+        </section>
+        <section class="unit" data-section="watch">
+          <h2>System status</h2>
+          <div class="record" id="health"></div>
+        </section>
+        <section class="unit" data-section="watch">
+          <div class="line">
+            <h2>Weather monitoring</h2>
+            <button id="runWatchBtn" class="btn-primary">Run now</button>
+          </div>
+          <p class="meta">
+            Manual checks run across all configured cities. The city filter applies to the timeline below.
+          </p>
+          <p id="watchMeta"></p>
+          <p id="watchStatus" role="status"></p>
+          <div id="watchTimeline"></div>
+        </section>
+        <section class="unit" data-section="audit">
+          <h2>Recent operations · All cities</h2>
+          <div id="auditList"></div>
+        </section>
+        <section class="unit" data-section="simulation">
+          <div class="line">
+            <h2>Scenario lab</h2>
+            <span class="tag sim">Simulated data</span>
+          </div>
+          <p>
+            Generate a test plan, review the suggested actions and open its separate citizen preview. Weather
+            readings in live mode stay separate.
+          </p>
+          <form class="controls-row" id="simulationForm">
+            <div class="field">
+              <label for="simLocationSelect">Target city</label>
+              <select id="simLocationSelect" required></select>
+            </div>
+            <div class="field">
+              <label for="simScenarioSelect">Scenario</label>
+              <select id="simScenarioSelect">
+                <option value="flash_flood">Flash flood</option>
+                <option value="heatwave">Heatwave</option>
+                <option value="smog">Smog</option>
+                <option value="water_scarcity">Water scarcity</option>
+                <option value="clear">Sunny day</option>
+                <option value="night">Clear night</option>
+                <option value="storm">Thunderstorm</option>
+                <option value="wind">Strong wind</option>
+                <option value="cloudy">Cloudy</option>
+              </select>
+            </div>
+            <button id="runSimBtn" class="btn-primary">Run simulation</button>
+          </form>
+          <div id="simStatus" role="status"></div>
+        </section>
+      </main>
+    </div>
+    <dialog id="editModal" aria-labelledby="editTitle">
+      <h2 id="editTitle">Edit plan</h2>
+      <p>Choose three distinct actions for this hazard. Role-specific actions may vary.</p>
+      <form id="editForm">
+        <div id="actionSlots"></div>
+        <label for="editNote">Coordinator note (optional, visible to citizens)</label>
+        <textarea id="editNote" rows="2" maxlength="400"></textarea>
+        <p id="editError" role="alert"></p>
+        <div class="btn-row">
+          <button type="button" id="cancelEditBtn" class="btn-outline">Cancel</button>
+          <button class="btn-primary">Save &amp; publish</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

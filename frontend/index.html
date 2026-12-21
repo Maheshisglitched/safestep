@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#11284b" />
+    <title>SafeStep · Local safety</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="/static/css/home.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#home"><b data-ico="check"></b>SafeStep</a>
+        <nav>
+          <a href="#home" aria-current="page"><i data-ico="house"></i><span data-t="home"></span></a>
+          <button data-open="atlas"><i data-ico="map"></i><span data-t="map"></span></button>
+          <button data-open="disasters"><i data-ico="triangle-alert"></i><span data-t="disasters"></span></button>
+          <a href="#reportsCard"><i data-ico="users-round"></i><span data-t="reportsTitle"></span></a>
+          <button data-open="resources"><i data-ico="life-buoy"></i><span data-t="resources"></span></button>
+        </nav>
+        <div class="tools">
+          <label class="lang"
+            ><i data-ico="languages"></i
+            ><select id="language" aria-label="Language">
+              <option value="en">EN</option>
+              <option value="hi">हिन्दी</option>
+              <option value="mr">मराठी</option>
+            </select></label
+          >
+          <button
+            aria-label="Notifications"
+            data-open="inbox"
+            class="round"
+            id="bell"
+            data-ico="bell"
+          ></button>
+          <button aria-label="Settings" data-open="prefs" class="round" data-ico="settings-2"></button>
+        </div>
+      </div>
+    </header>
+    <div class="deskbar">
+      <div class="wrap desk">
+        <a class="chosen" href="#home"><i data-ico="house"></i><span data-t="citizenTab"></span></a>
+        <a href="/volunteer" target="_blank" rel="noopener" id="volTab"
+          ><i data-ico="users-round"></i><span data-t="volTab"></span
+        ></a>
+        <a href="/coordinator" target="_blank" rel="noopener" id="coordTab"
+          ><i data-ico="shield-check"></i><span data-t="coordTab"></span
+        ></a>
+        <a href="/coordinator?tab=watch" target="_blank" rel="noopener" id="watchTab"
+          ><i data-ico="activity"></i><span data-t="agentTab"></span><small id="watchClock"></small
+        ></a>
+        <button type="button" id="alarms"><i data-ico="siren"></i><span data-t="localAlarm"></span></button>
+      </div>
+    </div>
+    <main class="wrap" id="home">
+      <div id="timerStrip" hidden>
+        <span id="timerCopy"></span><button id="cancelTimer" data-t="cancelTimer"></button>
+      </div>
+      <div class="toolbar row">
+        <div class="group city">
+          <i data-ico="map-pin"></i
+          ><select id="locationSelect" aria-label="Location"></select
+          ><span id="region"></span>
+        </div>
+        <div class="group ctrl">
+          <div class="switch">
+            <button id="live" data-t="live"></button><button id="simulated" data-t="sim"></button>
+          </div>
+          <button id="refreshLiveBtn" class="round" aria-label="Refresh" data-ico="refresh-cw"></button>
+          <button id="openHelpBtn" class="danger">
+            <i data-ico="life-buoy"></i><span data-t="helpBtn"></span>
+          </button>
+        </div>
+      </div>
+      <div id="offlineBanner" class="notice" role="status" hidden></div>
+      <div class="hero">
+        <canvas id="sky" aria-hidden="true"></canvas>
+        <div class="weather">
+          <div class="kicker" id="source"></div>
+          <h1 id="temp">—</h1>
+          <div class="condition"><span id="condition"></span></div>
+          <div id="feels"></div>
+        </div>
+        <button class="glass round" aria-label="Pause motion" id="pause"></button>
+        <div id="stamp"></div>
+      </div>
+      <section class="metrics" id="metrics"></section>
+      <div id="tracker" class="card" hidden>
+        <h3 data-t="requests"></h3>
+        <div id="requestList"></div>
+      </div>
+      <div class="columns">
+        <div class="stack">
+          <section id="planCard" class="card">
+            <div class="row">
+              <div class="group">
+                <i class="tile" id="riskIcon" data-ico="triangle-alert"></i>
+                <div>
+                  <div class="kicker" data-t="assessment"></div>
+                  <h2 id="riskHeadline" aria-live="polite">…</h2>
+                </div>
+              </div>
+              <span id="risk" class="pill"></span>
+            </div>
+            <p id="verificationBanner"></p>
+            <div class="row subtle">
+              <span id="until"></span
+              ><button data-open="why" class="link">
+                <span data-t="why"></span><i data-ico="arrow-right"></i>
+              </button>
+            </div>
+          </section>
+          <section class="card" id="actionBox">
+            <div class="row">
+              <h2 data-t="actions"></h2>
+              <label class="group select"
+                ><i data-ico="user-round"></i
+                ><select id="roleSelect" aria-label="Role"></select
+              ></label>
+            </div>
+            <div id="actionsGrid"></div>
+          </section>
+        </div>
+        <aside class="stack">
+          <section class="card" id="checkinCard" hidden>
+            <h2><i data-ico="shield-check"></i> <span data-t="checkinTitle"></span></h2>
+            <p data-t="checkHint"></p>
+            <div class="twins">
+              <button id="btnImSafe" class="green">
+                <i data-ico="check"></i><span data-t="imSafe"></span>
+              </button>
+              <button id="btnCheckinHelp" class="red" data-t="needHelpShort"></button>
+            </div>
+            <div class="status" id="checkinStatus" role="status"></div>
+          </section>
+          <section class="card" id="reportsCard">
+            <h2><i data-ico="megaphone"></i> <span data-t="reportsTitle"></span></h2>
+            <p data-t="reportsHint"></p>
+            <div id="reports" class="twins"></div>
+            <div class="status" id="reportStatus" role="status"></div>
+            <h3 data-t="verifiedReports"></h3>
+            <div id="verifiedReportsList" class="subtle"></div>
+          </section>
+        </aside>
+      </div>
+      <section class="card row">
+        <div>
+          <h3 data-t="authorities"></h3>
+          <p data-t="demo"></p>
+        </div>
+        <div class="group">
+          <a href="https://ndrf.gov.in/" class="link" target="_blank" rel="noopener"
+            >NDRF <i data-ico="arrow-up-right"></i></a
+          ><a href="https://sachet.ndma.gov.in/" class="link" target="_blank" rel="noopener"
+            >NDMA Sachet <i data-ico="arrow-up-right"></i></a
+          ><a
+            href="https://mausam.imd.gov.in/responsive/districtWiseWarning.php"
+            class="link"
+            target="_blank"
+            rel="noopener"
+            >IMD <i data-ico="arrow-up-right"></i
+          ></a>
+        </div>
+      </section>
+      <footer class="row">
+        <div>
+          SafeStep · <span data-t="prototype"></span> ·
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather by Open-Meteo</a>
+        </div>
+        <div class="group"><a href="/coordinator">Coordinator ↗</a><a href="/volunteer">Volunteer ↗</a></div>
+      </footer>
+    </main>
+    <dialog id="helpModal">
+      <div class="row">
+        <h2 data-t="helpTitle"></h2>
+        <button class="round" data-close data-ico="x" aria-label="Close"></button>
+      </div>
+      <div class="twins emergency-links" id="emergencyLinks">
+        <a id="call112Btn" href="tel:112" class="call" hidden
+          ><i data-ico="phone"></i><span data-t="call112"></span
+        ></a>
+        <a id="callNdrfBtn" href="tel:01124363260" class="call ndrf" hidden
+          ><i data-ico="shield-check"></i><span data-t="callNdrf"></span
+        ></a>
+      </div>
+      <div class="ndrf-box" id="ndrfInfo">
+        <strong data-t="ndrfTitle"></strong>
+        <p data-t="ndrfDesc"></p>
+        <div class="ndrf-links">
+          <a href="https://ndrf.gov.in/" target="_blank" rel="noopener" class="link"
+            >NDRF Portal <i data-ico="arrow-up-right"></i
+          ></a>
+          <span>NDMA: <strong>1078</strong></span>
+          <span>State Helpline: <strong>1070</strong></span>
+          <span>Ambulance: <strong>108</strong></span>
+          <span>Fire: <strong>101</strong></span>
+        </div>
+      </div>
+      <div class="help-steps">
+        <strong data-t="helpStepsTitle"></strong>
+        <ul>
+          <li data-t="helpStep1"></li>
+          <li data-t="helpStep2"></li>
+          <li data-t="helpStep3"></li>
+        </ul>
+      </div>
+      <p class="subtle help-footnote" data-t="helpFootnote"></p>
+      <div id="chooseHelp">
+        <h3 id="requestPlace"></h3>
+        <p data-t="tapHint"></p>
+        <div id="needs" class="twins"></div>
+      </div>
+      <div id="helpResultBanner" role="status"></div>
+      <form id="helpDetailsForm" hidden>
+        <h3 data-t="optionalHint"></h3>
+        <p data-t="privacy"></p>
+        <label
+          ><span data-t="name"></span><input name="reporter_name" maxlength="100" autocomplete="off"
+        /></label>
+        <label
+          ><span data-t="contact"></span><input name="contact" maxlength="40" autocomplete="off"
+        /></label>
+        <label
+          ><span data-t="landmark"></span><input name="landmark" maxlength="200" autocomplete="off"
+        /></label>
+        <label><span data-t="details"></span><input name="notes" maxlength="500" autocomplete="off" /></label>
+        <label class="toggle" id="gpsLabel"
+          ><input type="checkbox" id="gps" /><span data-t="gps"></span
+        ></label>
+        <button class="primary" data-t="saveDetails"></button>
+      </form>
+      <div id="detailsStatus" role="status"></div>
+      <button data-close data-t="close" class="full"></button>
+    </dialog>
+    <dialog id="alarmTools" aria-labelledby="alarmLabel">
+      <div class="row">
+        <h2 id="alarmLabel"><i data-ico="siren"></i><span data-t="localAlarm"></span></h2>
+        <button class="round" data-close data-ico="x" aria-label="Close"></button>
+      </div>
+      <p data-t="alarmExplain"></p>
+      <button id="alarmNow" class="danger full">
+        <i data-ico="volume-2"></i><span data-t="playAlarm"></span>
+      </button>
+      <label class="toggle"
+        ><input type="checkbox" id="allowNotes" /><span data-t="notifications"></span
+      ></label>
+      <label class="toggle"><input type="checkbox" id="allowSound" /><span data-t="sound"></span></label>
+      <div id="permissions" role="status"></div>
+      <h3 data-t="reminders"></h3>
+      <p data-t="remindExplain"></p>
+      <div class="row">
+        <select id="alarmDelay" aria-label="Delay">
+          <option value="10">10 s</option>
+          <option value="60">1 min</option>
+          <option value="300">5 min</option>
+          <option value="900">15 min</option>
+          <option value="1800">30 min</option>
+        </select>
+        <button id="schedule" class="primary" data-t="schedule"></button>
+      </div>
+      <p class="notice" data-t="limits"></p>
+    </dialog>
+    <dialog id="ringing" aria-labelledby="ringHeadline">
+      <div class="ring-icon" data-ico="siren"></div>
+      <h2 id="ringHeadline"></h2>
+      <p id="ringBody"></p>
+      <p role="status" id="ringStatus"></p>
+      <button id="playSirenNow" class="danger full" hidden>Sound emergency siren</button>
+      <button id="silence" autofocus class="primary full" data-t="silence"></button>
+    </dialog>
+    <dialog id="sheet">
+      <div class="row">
+        <h2 id="title"></h2>
+        <button class="round" data-close data-ico="x" aria-label="Close"></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script src="/static/vendor/leaflet/leaflet.js"></script>
+    <script src="/static/js/labels.js"></script>
+    <script src="/static/js/sky.js"></script>
+    <script src="/static/js/alerts.js"></script>
+    <script src="/static/js/india_map.js"></script>
+    <script src="/static/js/disasters.js"></script>
+    <script src="/static/js/citizen.js"></script>
+  </body>
+</html>

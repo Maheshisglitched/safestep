@@ -1,0 +1,78 @@
+# Secrets & Environment Variables
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+dist/
+build/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Data & ML Artifacts (avoid committing large files)
+data/raw/
+data/interim/
+data/processed/
+*.csv
+*.parquet
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.joblib
+*.pt
+*.pth
+*.onnx
+*.ckpt
+mlruns/
+wandb/
+
+# Node.js / Frontend
+node_modules/
+.next/
+.nuxt/
+.vite/
+dist/
+out/
+coverage/
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# Databases (local dev)
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+
+# IDE & OS
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+Thumbs.db
+Desktop.ini
+.DS_Store

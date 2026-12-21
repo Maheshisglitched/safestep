@@ -1,0 +1,66 @@
+[
+  {
+    "id": "delhi",
+    "name": "Delhi",
+    "state": "Delhi (NCT)",
+    "lat": 28.6139,
+    "lon": 77.2090,
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "dhule",
+    "name": "Dhule",
+    "state": "Maharashtra",
+    "lat": 20.9042,
+    "lon": 74.7749,
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "mumbai",
+    "name": "Mumbai",
+    "state": "Maharashtra",
+    "lat": 19.0760,
+    "lon": 72.8777,
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "pune",
+    "name": "Pune",
+    "state": "Maharashtra",
+    "lat": 18.5204,
+    "lon": 73.8567,
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "nashik",
+    "name": "Nashik",
+    "state": "Maharashtra",
+    "lat": 19.9975,
+    "lon": 73.7898,
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "jalgaon",
+    "name": "Jalgaon",
+    "state": "Maharashtra",
+    "lat": 21.0077,
+    "lon": 75.5626,
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "sambhajinagar",
+    "name": "Chhatrapati Sambhajinagar",
+    "state": "Maharashtra",
+    "lat": 19.8762,
+    "lon": 75.3433,
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "nagpur",
+    "name": "Nagpur",
+    "state": "Maharashtra",
+    "lat": 21.1458,
+    "lon": 79.0882,
+    "timezone": "Asia/Kolkata"
+  }
+]

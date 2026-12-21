@@ -1,0 +1,28 @@
+[
+  { "id": "vol_del_1", "location": "delhi", "name": "Demo Volunteer A (Delhi)", "skills": ["medical", "general"], "is_demo": true },
+  { "id": "vol_del_2", "location": "delhi", "name": "Demo Volunteer B (Delhi)", "skills": ["rescue", "shelter"], "is_demo": true },
+  { "id": "vol_del_3", "location": "delhi", "name": "Demo Volunteer C (Delhi)", "skills": ["water", "supplies"], "is_demo": true },
+
+  { "id": "vol_dhu_1", "location": "dhule", "name": "Demo Volunteer A (Dhule)", "skills": ["rescue", "general"], "is_demo": true },
+  { "id": "vol_dhu_2", "location": "dhule", "name": "Demo Volunteer B (Dhule)", "skills": ["medical", "water"], "is_demo": true },
+  { "id": "vol_dhu_3", "location": "dhule", "name": "Demo Volunteer C (Dhule)", "skills": ["shelter", "supplies"], "is_demo": true },
+
+  { "id": "vol_mum_1", "location": "mumbai", "name": "Demo Volunteer A (Mumbai)", "skills": ["medical", "general"], "is_demo": true },
+  { "id": "vol_mum_2", "location": "mumbai", "name": "Demo Volunteer B (Mumbai)", "skills": ["rescue", "water"], "is_demo": true },
+  { "id": "vol_mum_3", "location": "mumbai", "name": "Demo Volunteer C (Mumbai)", "skills": ["shelter", "supplies"], "is_demo": true },
+
+  { "id": "vol_pun_1", "location": "pune", "name": "Demo Volunteer A (Pune)", "skills": ["medical", "rescue"], "is_demo": true },
+  { "id": "vol_pun_2", "location": "pune", "name": "Demo Volunteer B (Pune)", "skills": ["water", "supplies", "general"], "is_demo": true },
+
+  { "id": "vol_nas_1", "location": "nashik", "name": "Demo Volunteer A (Nashik)", "skills": ["rescue", "water"], "is_demo": true },
+  { "id": "vol_nas_2", "location": "nashik", "name": "Demo Volunteer B (Nashik)", "skills": ["medical", "shelter", "general"], "is_demo": true },
+
+  { "id": "vol_jal_1", "location": "jalgaon", "name": "Demo Volunteer A (Jalgaon)", "skills": ["water", "supplies"], "is_demo": true },
+  { "id": "vol_jal_2", "location": "jalgaon", "name": "Demo Volunteer B (Jalgaon)", "skills": ["medical", "rescue", "general"], "is_demo": true },
+
+  { "id": "vol_sam_1", "location": "sambhajinagar", "name": "Demo Volunteer A (Sambhajinagar)", "skills": ["water", "shelter"], "is_demo": true },
+  { "id": "vol_sam_2", "location": "sambhajinagar", "name": "Demo Volunteer B (Sambhajinagar)", "skills": ["medical", "rescue", "general"], "is_demo": true },
+
+  { "id": "vol_nag_1", "location": "nagpur", "name": "Demo Volunteer A (Nagpur)", "skills": ["medical", "water"], "is_demo": true },
+  { "id": "vol_nag_2", "location": "nagpur", "name": "Demo Volunteer B (Nagpur)", "skills": ["rescue", "supplies", "general"], "is_demo": true }
+]
