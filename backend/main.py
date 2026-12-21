@@ -608,6 +608,47 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "safestep"}
 
 
+@app.get("/api/health/weather-check")
+def health_weather_check() -> dict[str, Any]:
+    """Read-only diagnostic showing live Open-Meteo connectivity from this server."""
+    import httpx
+
+    from backend.pipeline.sense import AIR_QUALITY_URL, FORECAST_URL, HTTP_HEADERS
+
+    loc = get_location("mumbai") or load_locations()[0]
+    out: dict[str, Any] = {}
+    with httpx.Client(timeout=httpx.Timeout(6.0), headers=HTTP_HEADERS) as client:
+        for key, url, params in (
+            (
+                "forecast",
+                FORECAST_URL,
+                {
+                    "latitude": loc["lat"],
+                    "longitude": loc["lon"],
+                    "current": "temperature_2m",
+                    "timezone": loc["timezone"],
+                },
+            ),
+            (
+                "air_quality",
+                AIR_QUALITY_URL,
+                {
+                    "latitude": loc["lat"],
+                    "longitude": loc["lon"],
+                    "hourly": "pm2_5",
+                    "forecast_days": 1,
+                    "timezone": loc["timezone"],
+                },
+            ),
+        ):
+            try:
+                r = client.get(url, params=params)
+                out[key] = {"status": r.status_code, "ok": r.is_success}
+            except Exception as exc:
+                out[key] = {"status": None, "ok": False, "error": type(exc).__name__}
+    return {"city": loc["id"], "checks": out}
+
+
 @app.get("/")
 def citizen_page() -> FileResponse:
     return FileResponse(FRONTEND_DIR / "index.html")

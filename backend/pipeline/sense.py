@@ -9,12 +9,17 @@
 
 from __future__ import annotations
 
+import logging
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, timedelta, timezone
 from math import isfinite
 from typing import Any
 
 import httpx
+
+LOGGER = logging.getLogger(__name__)
+HTTP_HEADERS = {"User-Agent": "SafeStep/2.1 (+https://github.com/Maheshisglitched/safestep)"}
 
 from backend.config import OPEN_METEO_TIMEOUT_SECONDS
 from backend.db import (
@@ -276,45 +281,62 @@ def _fetch_live_open_meteo(location: dict[str, Any]) -> dict[str, Any]:
     timeout = httpx.Timeout(OPEN_METEO_TIMEOUT_SECONDS)
     archive_timeout = httpx.Timeout(min(4.0, OPEN_METEO_TIMEOUT_SECONDS))
 
+    def _get_json(url: str, params: dict[str, Any], client_timeout: httpx.Timeout) -> dict[str, Any]:
+        last_exc: Exception | None = None
+        for attempt in range(2):
+            try:
+                with httpx.Client(timeout=client_timeout, headers=HTTP_HEADERS) as client:
+                    resp = client.get(url, params=params)
+                    if resp.status_code in (429, 502, 503, 504) and attempt == 0:
+                        time.sleep(0.8)
+                        continue
+                    resp.raise_for_status()
+                    return resp.json()
+            except (httpx.TimeoutException, httpx.TransportError) as exc:
+                last_exc = exc
+                if attempt == 0:
+                    time.sleep(0.6)
+                    continue
+                raise
+        if last_exc:
+            raise last_exc
+        raise RuntimeError(f"Failed to fetch {url}")
+
     def _get_forecast() -> dict[str, Any]:
-        with httpx.Client(timeout=timeout) as client:
-            fc_resp = client.get(
-                FORECAST_URL,
-                params={
-                    "latitude": location["lat"],
-                    "longitude": location["lon"],
-                    "current": (
-                        "temperature_2m,apparent_temperature,precipitation,wind_gusts_10m,"
-                        "weather_code,is_day,relative_humidity_2m,wind_speed_10m,"
-                        "wind_direction_10m,cloud_cover"
-                    ),
-                    "hourly": "precipitation",
-                    "forecast_days": 2,
-                    "timezone": location["timezone"],
-                },
-            )
-            fc_resp.raise_for_status()
-            return fc_resp.json()
+        return _get_json(
+            FORECAST_URL,
+            {
+                "latitude": location["lat"],
+                "longitude": location["lon"],
+                "current": (
+                    "temperature_2m,apparent_temperature,precipitation,wind_gusts_10m,"
+                    "weather_code,is_day,relative_humidity_2m,wind_speed_10m,"
+                    "wind_direction_10m,cloud_cover"
+                ),
+                "hourly": "precipitation",
+                "forecast_days": 2,
+                "timezone": location["timezone"],
+            },
+            timeout,
+        )
 
     def _get_air_quality() -> dict[str, Any]:
-        with httpx.Client(timeout=timeout) as client:
-            aq_resp = client.get(
-                AIR_QUALITY_URL,
-                params={
-                    "latitude": location["lat"],
-                    "longitude": location["lon"],
-                    "hourly": "pm2_5",
-                    "past_days": 1,
-                    "forecast_days": 1,
-                    "timezone": location["timezone"],
-                },
-            )
-            aq_resp.raise_for_status()
-            return aq_resp.json()
+        return _get_json(
+            AIR_QUALITY_URL,
+            {
+                "latitude": location["lat"],
+                "longitude": location["lon"],
+                "hourly": "pm2_5",
+                "past_days": 1,
+                "forecast_days": 1,
+                "timezone": location["timezone"],
+            },
+            timeout,
+        )
 
     def _get_monsoon() -> dict[str, Any] | None:
         try:
-            with httpx.Client(timeout=archive_timeout) as client:
+            with httpx.Client(timeout=archive_timeout, headers=HTTP_HEADERS) as client:
                 return _fetch_monsoon_comparison(client, location)
         except Exception:
             return None
@@ -404,7 +426,13 @@ def sense(location: dict[str, Any], simulate_scenario: str | None = None) -> dic
             "cache_age_minutes": 0,
             "cached_at": None,
         }
-    except Exception:
+    except Exception as exc:
+        LOGGER.warning(
+            "Live weather fetch failed for %s (%s: %s)",
+            location["id"],
+            type(exc).__name__,
+            exc,
+        )
         with get_conn() as conn:
             cached = get_latest_live_snapshot(conn, location["id"])
         if (
