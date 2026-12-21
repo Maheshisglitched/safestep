@@ -676,8 +676,16 @@ nav svg,
 #needs button {
   flex-direction: column;
   gap: 6px;
-  font-size: 0.82rem;
+  font-size: 0.79rem;
   background: #f7faff;
+  padding: 9px 6px;
+  min-height: 54px;
+}
+#needs {
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+}
+#reports {
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
 }
 #reports svg,
 #needs svg {

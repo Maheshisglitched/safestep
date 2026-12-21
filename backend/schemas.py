@@ -11,7 +11,24 @@ ScenarioType = Literal[
 ]
 DecisionType = Literal["approve", "edit", "reject"]
 HelpStatusType = Literal["open", "new", "dispatched", "assigned", "resolved"]
-NeedType = Literal["medical", "water", "shelter", "rescue", "supplies", "other"]
+NeedType = Literal[
+    "medical",
+    "water",
+    "shelter",
+    "rescue",
+    "supplies",
+    "other",
+    "earthquake",
+    "cyclone",
+    "landslide",
+    "fire",
+    "tsunami",
+    "lightning",
+    "heatwave",
+    "cold_wave",
+    "smog",
+    "dust_storm",
+]
 
 
 class PipelineRunRequest(BaseModel):
@@ -74,7 +91,20 @@ class VolunteerTaskRespondRequest(BaseModel):
     action: Literal["accept", "decline", "resolve"]
 
 
-ReportType = Literal["water_logging", "no_water", "smoke", "extreme_heat"]
+ReportType = Literal[
+    "water_logging",
+    "no_water",
+    "smoke",
+    "extreme_heat",
+    "earthquake",
+    "cyclone",
+    "landslide",
+    "wildfire",
+    "tsunami",
+    "lightning",
+    "cold_wave",
+    "dust_storm",
+]
 CheckinStatusType = Literal["safe", "need_help"]
 
 

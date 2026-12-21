@@ -94,26 +94,49 @@ function labels() {
     .map(([id, name]) => '<option value="' + id + '">' + name + "</option>")
     .join("");
   $("roleSelect").value = role;
-  $("reports").innerHTML = Object.entries(t.repLabels)
+  const reportDefs = [
+    ["water_logging", "waves"],
+    ["no_water", "droplet"],
+    ["smoke", "cloud-fog"],
+    ["extreme_heat", "thermometer-sun"],
+    ["earthquake", "activity"],
+    ["cyclone", "wind"],
+    ["landslide", "triangle-alert"],
+    ["wildfire", "triangle-alert"],
+    ["tsunami", "waves"],
+    ["lightning", "cloud-rain"],
+    ["cold_wave", "wind"],
+    ["dust_storm", "wind"],
+  ];
+  $("reports").innerHTML = reportDefs
+    .filter(([id]) => t.repLabels[id])
     .map(
-      ([id, name], i) =>
-        '<button data-report="' +
-        id +
-        '">' +
-        icon(["waves", "droplet", "cloud-fog", "thermometer-sun"][i]) +
-        name +
-        "</button>",
+      ([id, ico]) =>
+        '<button data-report="' + id + '">' + icon(ico) + t.repLabels[id] + "</button>",
     )
     .join("");
-  $("needs").innerHTML = ["medical", "rescue", "water", "other"]
+  const needDefs = [
+    ["medical", "heart-pulse"],
+    ["rescue", "waves"],
+    ["earthquake", "activity"],
+    ["cyclone", "wind"],
+    ["landslide", "triangle-alert"],
+    ["fire", "triangle-alert"],
+    ["tsunami", "waves"],
+    ["lightning", "cloud-rain"],
+    ["heatwave", "thermometer-sun"],
+    ["water", "droplet"],
+    ["shelter", "house"],
+    ["cold_wave", "wind"],
+    ["smog", "cloud-fog"],
+    ["dust_storm", "wind"],
+    ["supplies", "life-buoy"],
+    ["other", "messages-square"],
+  ];
+  $("needs").innerHTML = needDefs
     .map(
-      (id, i) =>
-        '<button data-need="' +
-        id +
-        '">' +
-        icon(["heart-pulse", "waves", "droplet", "messages-square"][i]) +
-        t[id] +
-        "</button>",
+      ([id, ico]) =>
+        '<button data-need="' + id + '">' + icon(ico) + (t[id] || id) + "</button>",
     )
     .join("");
   $("locationSelect").setAttribute("aria-label", t.location);
