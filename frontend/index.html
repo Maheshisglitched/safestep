@@ -7,9 +7,12 @@
     <title>SafeStep · Local safety</title>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="/static/css/atmosphere.css" />
     <link rel="stylesheet" href="/static/css/home.css" />
   </head>
   <body>
+    <canvas id="globalSky" class="global-sky" aria-hidden="true"></canvas>
+    <div class="global-scrim" aria-hidden="true"></div>
     <header>
       <div class="wrap top">
         <a class="brand" href="#home"><b data-ico="check"></b>SafeStep</a>
@@ -60,10 +63,11 @@
         <span id="timerCopy"></span><button id="cancelTimer" data-t="cancelTimer"></button>
       </div>
       <div class="toolbar row">
-        <div class="group city">
+        <div class="group city" id="cityPickerBtn" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Change location">
           <i data-ico="map-pin"></i
-          ><select id="locationSelect" aria-label="Location"></select
-          ><span id="region"></span>
+          ><span id="cityLabel">Mumbai</span><span id="region"></span>
+          <span class="city-caret" aria-hidden="true">▾</span>
+          <select id="locationSelect" aria-label="Location" class="sr-only-select"></select>
         </div>
         <div class="group ctrl">
           <div class="switch">
@@ -88,9 +92,11 @@
         <div id="stamp"></div>
       </div>
       <section class="metrics" id="metrics"></section>
-      <div id="tracker" class="card" hidden>
-        <h3 data-t="requests"></h3>
-        <div id="requestList"></div>
+      <div id="tracker" class="history-strip" hidden>
+        <details class="req-history">
+          <summary><span data-t="requests"></span><span class="req-badge" id="reqCount">0</span></summary>
+          <div id="requestList"></div>
+        </details>
       </div>
       <div class="columns">
         <div class="stack">
@@ -278,9 +284,24 @@
       </div>
       <div id="content"></div>
     </dialog>
+    <dialog id="cityPickerModal" aria-labelledby="cityPickerTitle">
+      <div class="row">
+        <h2 id="cityPickerTitle">Select location</h2>
+        <button class="round" data-close data-ico="x" aria-label="Close"></button>
+      </div>
+      <input
+        id="citySearch"
+        type="search"
+        placeholder="Search any city, district, or state (e.g. Agra, Jaipur, Kochi…)"
+        aria-label="Search any city, district, or state"
+        autocomplete="off"
+      />
+      <div id="citySearchResults" class="picker-results" role="listbox"></div>
+    </dialog>
     <div id="toast" role="status" hidden></div>
     <script src="/static/vendor/leaflet/leaflet.js"></script>
     <script src="/static/js/labels.js"></script>
+    <script src="/static/js/scenes.js"></script>
     <script src="/static/js/sky.js"></script>
     <script src="/static/js/alerts.js"></script>
     <script src="/static/js/india_map.js"></script>

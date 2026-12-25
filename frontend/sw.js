@@ -1,13 +1,15 @@
 // SafeStep Citizen App Shell Service Worker
 // Bump CACHE_VERSION whenever static shell files change so old caches are replaced.
 const CACHE_PREFIX = "safestep-shell-";
-const CACHE_VERSION = "safestep-shell-v17";
+const CACHE_VERSION = "safestep-shell-v26";
 
 const APP_SHELL = [
   "/",
   "/static/vendor/leaflet/leaflet.css",
   "/static/vendor/leaflet/leaflet.js",
+  "/static/css/atmosphere.css",
   "/static/css/home.css",
+  "/static/js/scenes.js",
   "/static/js/sky.js",
   "/static/js/labels.js",
   "/static/vendor/manrope.woff2",

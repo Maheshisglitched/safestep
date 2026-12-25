@@ -10,13 +10,20 @@ function renderCountdown() {
   if (!w) return;
   const remaining = Math.max(0, Math.ceil((Date.parse(w.next_check_at) - Date.now()) / 1000));
   const left = Math.floor(remaining / 60) + "m " + (remaining % 60) + "s";
-  byId("agentCountdown").textContent = byId("errors").textContent
-    ? "Status unavailable"
-    : w.running
-      ? "Checking cities · " + w.checked + " / " + w.total
-      : !w.enabled
-        ? "Automatic checks off"
-        : (w.last_error ? "Last run interrupted · " : "Watch Agent · ") + "Next in " + left;
+  const pulse = w.running || w.enabled ? "active" : w.mode === "serverless-cron" ? "warn" : "";
+  byId("agentCountdown").innerHTML =
+    `<span class="pulse-dot ${pulse}"></span> ` +
+    esc(
+      byId("errors").textContent
+        ? "Status unavailable"
+        : w.running
+          ? "Checking cities · " + w.checked + " / " + w.total
+          : !w.enabled
+            ? w.mode === "serverless-cron"
+              ? "Scheduled daily (serverless)"
+              : "Automatic checks off"
+            : (w.last_error ? "Last run interrupted · " : "Watch Agent · ") + "Next in " + left,
+    );
   byId("agentLast").textContent =
     (w.last_check_at ? "Last completed " + time(w.last_check_at) : "First check pending") +
     " · " +

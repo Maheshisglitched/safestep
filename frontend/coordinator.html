@@ -7,12 +7,16 @@
     <title>SafeStep · Coordinator</title>
     <link rel="stylesheet" href="/static/css/styles.css" />
     <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="/static/css/atmosphere.css" />
     <link rel="stylesheet" href="/static/css/operations.css" />
     <script defer src="/static/vendor/leaflet/leaflet.js"></script>
+    <script defer src="/static/js/sky.js"></script>
     <script defer src="/static/js/operations.js"></script>
     <script defer src="/static/js/coordinator.js"></script>
   </head>
   <body class="ops">
+    <canvas id="globalSky" class="global-sky" aria-hidden="true"></canvas>
+    <div class="global-scrim" aria-hidden="true"></div>
     <div id="pinCard" class="gate">
       <div class="gate-art" aria-hidden="true">
         <div class="radar"><i></i><i></i><i></i><i></i></div>

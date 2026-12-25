@@ -17,13 +17,13 @@
 }
 .ops {
   --bg: #08111e;
-  --surface: #101d2e;
-  --muted: #a1b6d0;
+  --surface: rgba(13, 25, 43, 0.72);
+  --muted: #b0c4de;
   --text: #f2f7ff;
-  --border: #26374b;
+  --border: rgba(148, 179, 219, 0.22);
   --primary: #2e60e0;
   color-scheme: dark;
-  background: radial-gradient(ellipse at 48% -8%, #162d4c, transparent 52%), var(--bg);
+  background: #08111e;
 }
 h1,
 h2,
@@ -349,7 +349,9 @@ aside {
   top: 0;
   height: 100svh;
   overflow: auto;
-  background: #0b1626;
+  background: rgba(8, 17, 32, 0.76);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -440,11 +442,13 @@ aside nav [aria-pressed="true"]:hover,
 .unit,
 .metric,
 dialog {
-  background: linear-gradient(126deg, #142339, #101c2e 90%);
-  border: 1px solid #263852;
-  border-radius: 17px;
+  background: rgba(14, 27, 46, 0.72);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(155, 189, 232, 0.2);
+  border-radius: 18px;
   padding: clamp(16px, 1.6vw, 24px);
-  box-shadow: var(--shadow);
+  box-shadow: 0 12px 34px rgba(2, 8, 22, 0.34);
 }
 .unit {
   margin-bottom: 18px;
@@ -738,12 +742,27 @@ dialog::backdrop {
 }
 
 .vol {
-  --bg: #eef7f5;
+  --bg: transparent;
   --text: #113b40;
   --muted: #456568;
   --primary: #01665b;
   --primary-dark: #074e46;
-  background: var(--bg);
+  background: #0c2638;
+}
+.vol header {
+  width: min(1056px, 92%);
+  margin: auto;
+  color: #f0f9ff;
+}
+.vol header a,
+.vol header .brand {
+  color: #f0f9ff !important;
+}
+.vol main {
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.55);
 }
 .vol header,
 .vol main {

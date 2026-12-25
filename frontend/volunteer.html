@@ -7,11 +7,15 @@
     <meta name="theme-color" content="#e9f5f2" />
     <title>SafeStep · Volunteer portal</title>
     <link rel="stylesheet" href="/static/css/styles.css" />
+    <link rel="stylesheet" href="/static/css/atmosphere.css" />
     <link rel="stylesheet" href="/static/css/operations.css" />
+    <script defer src="/static/js/sky.js"></script>
     <script defer src="/static/js/operations.js"></script>
     <script defer src="/static/js/volunteer.js"></script>
   </head>
   <body class="vol">
+    <canvas id="globalSky" class="global-sky" aria-hidden="true"></canvas>
+    <div class="global-scrim" aria-hidden="true"></div>
     <header class="line">
       <a class="brand" href="/"><span data-icon="brand"></span>SafeStep</a>
       <div class="line">

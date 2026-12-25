@@ -21,7 +21,7 @@ def test_static_and_index_send_no_cache_header(public_client: TestClient) -> Non
 
 def test_service_worker_uses_network_first_for_shell(public_client: TestClient) -> None:
     body = public_client.get("/sw.js").text
-    assert 'CACHE_VERSION = "safestep-shell-v17"' in body
+    assert 'CACHE_VERSION = "safestep-shell-v26"' in body
     assert "caches.match(event.request)" in body
     # Ensure static shell fetch tries network before falling back to cache.
     static_block = body.split("if (APP_SHELL.includes(url.pathname))", 1)[1]

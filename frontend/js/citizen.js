@@ -150,7 +150,7 @@ function effects() {
   $("pause").innerHTML = icon(still ? "play" : "pause");
   $("pause").setAttribute("aria-label", still ? "Play weather effects" : t.motion);
   $("pause").hidden = reduced.matches;
-  sky.update(valid(plan) ? plan.metrics : {}, city, still);
+  sky.update(valid(plan) ? plan.metrics : {}, city, still, place()?.state || "");
 }
 function display(data, loading = false) {
   clearTimeout(expiryTimer);
@@ -334,6 +334,7 @@ function change() {
   if (!place()) return;
   history.replaceState(null, "", "/?" + new URLSearchParams({ mode, location: city }));
   $("locationSelect").value = city;
+  if ($("cityLabel")) $("cityLabel").textContent = place().name;
   $("region").textContent = place().state;
   for (const id of ["live", "simulated"]) $(id).setAttribute("aria-pressed", String(id === mode));
   $("call112Btn").hidden = demo();
@@ -705,7 +706,9 @@ $("helpDetailsForm").onsubmit = async (e) => {
 function tracker() {
   const q = queue(),
     past = read("requests", []);
+  const totalCount = q.length + past.slice(0, 8).length;
   $("tracker").hidden = !q.length && !past.length && !read("unsent", false);
+  if ($("reqCount")) $("reqCount").textContent = String(totalCount);
   const list = $("requestList");
   list.replaceChildren();
   if (read("unsent", false)) {
@@ -850,6 +853,123 @@ async function init() {
 
   // Append all 36 Indian States/UTs & 725 districts in the background so Home dropdown has every city/district.
   let activeDistrictMode = false;
+  let districtAbort = null;
+  let searchableCities = places.map((loc) => ({
+    label: loc.name,
+    sub: loc.state + " · Monitored",
+    value: loc.id,
+    isMonitored: true,
+  }));
+
+  function bindCitySearch() {
+    const trigger = $("cityPickerBtn");
+    const modal = $("cityPickerModal");
+    const input = $("citySearch");
+    const box = $("citySearchResults");
+    if (!trigger || !modal || !input || !box) return;
+
+    function pick(item) {
+      input.value = "";
+      modal.close();
+      $("locationSelect").value = item.value;
+      if (item.isMonitored) {
+        if (districtAbort) districtAbort.abort();
+        activeDistrictMode = false;
+        city = item.value;
+        change();
+      } else {
+        const [stName, dName] = item.value.slice(6).split("|");
+        if ($("cityLabel")) $("cityLabel").textContent = dName;
+        showDistrictWeather(stName, dName);
+      }
+    }
+
+    function render(q) {
+      const term = q.trim().toLowerCase();
+      if (!term) {
+        const mon = searchableCities.filter((c) => c.isMonitored);
+        const popularNames = ["Agra", "Jaipur", "Kolkata", "Hyderabad", "Bengaluru", "Chennai", "Srinagar", "Kochi", "Varanasi", "Ahmedabad"];
+        const popular = searchableCities.filter(
+          (c) => !c.isMonitored && popularNames.includes(c.label),
+        );
+        const combined = [
+          { header: "Monitored SafeStep cities (8)" },
+          ...mon,
+          ...(popular.length ? [{ header: "Popular Indian cities" }, ...popular] : []),
+        ];
+        let idx = 0;
+        const clickList = [];
+        box.innerHTML = combined
+          .map((item) => {
+            if (item.header) return '<div class="picker-group-label">' + esc(item.header) + "</div>";
+            clickList.push(item);
+            return (
+              '<button type="button" role="option" data-cs-idx="' +
+              idx++ +
+              '"><span>' +
+              esc(item.label) +
+              "</span><small>" +
+              esc(item.sub) +
+              "</small></button>"
+            );
+          })
+          .join("");
+        box.querySelectorAll("[data-cs-idx]").forEach((btn) => {
+          btn.onclick = () => pick(clickList[Number(btn.dataset.csIdx)]);
+        });
+        return;
+      }
+      const matches = searchableCities
+        .filter((c) => c.label.toLowerCase().includes(term) || c.sub.toLowerCase().includes(term))
+        .slice(0, 40);
+      if (!matches.length) {
+        box.innerHTML = '<div style="padding:14px;text-align:center;font-size:0.86rem;color:#475569">No matching city or district</div>';
+        return;
+      }
+      box.innerHTML = matches
+        .map(
+          (m, idx) =>
+            '<button type="button" role="option" data-cs-idx="' +
+            idx +
+            '"><span>' +
+            esc(m.label) +
+            "</span><small>" +
+            esc(m.sub) +
+            "</small></button>",
+        )
+        .join("");
+      box.querySelectorAll("[data-cs-idx]").forEach((btn) => {
+        btn.onclick = () => pick(matches[Number(btn.dataset.csIdx)]);
+      });
+    }
+
+    function openPicker() {
+      input.value = "";
+      render("");
+      if (!modal.open) modal.showModal();
+      setTimeout(() => input.focus(), 40);
+    }
+
+    trigger.onclick = openPicker;
+    trigger.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openPicker();
+      }
+    };
+    input.oninput = () => render(input.value);
+    input.onkeydown = (e) => {
+      if (e.key === "Enter") {
+        const first = box.querySelector("[data-cs-idx]");
+        if (first) {
+          e.preventDefault();
+          first.click();
+        }
+      }
+    };
+  }
+  bindCitySearch();
+
   async function loadAllIndiaOptions() {
     try {
       const data = await api("india/regions");
@@ -857,7 +977,14 @@ async function init() {
         const grp = document.createElement("optgroup");
         grp.label = st.name + " (" + st.district_count + ")";
         for (const d of st.districts || []) {
-          grp.append(new Option(d, "india:" + st.name + "|" + d));
+          const val = "india:" + st.name + "|" + d;
+          grp.append(new Option(d, val));
+          searchableCities.push({
+            label: d,
+            sub: st.name,
+            value: val,
+            isMonitored: false,
+          });
         }
         $("locationSelect").append(grp);
       }
@@ -866,18 +993,43 @@ async function init() {
 
   async function showDistrictWeather(stateName, districtName) {
     activeDistrictMode = true;
-    ++version;
+    plan = null;
+    if (districtAbort) districtAbort.abort();
+    districtAbort = new AbortController();
+    const seq = ++version;
+    // Immediately invalidate previous city's weather, metrics, and scenery so Agra never shows Mumbai.
     $("region").textContent = stateName;
+    if ($("cityLabel")) $("cityLabel").textContent = districtName;
     $("source").textContent = t.loading;
     $("temp").innerHTML = "—<sup>°C</sup>";
     $("condition").textContent = t.loading;
     $("feels").textContent = districtName + " · " + stateName;
     $("stamp").textContent = districtName + " · " + stateName;
+    $("metrics").innerHTML = "";
+    $("planCard").dataset.level = "";
+    $("risk").hidden = true;
+    $("riskIcon").innerHTML = icon("map-pin");
+    $("riskHeadline").textContent = districtName + " · " + stateName;
+    $("verificationBanner").textContent = t.loading;
+    $("until").textContent = "";
+    $("actionBox").hidden = true;
+    $("checkinCard").hidden = true;
+    $("verifiedReportsList").textContent = "";
+    document.querySelector("[data-open=why]").hidden = true;
     $("refreshLiveBtn").disabled = true;
     $("refreshLiveBtn").classList.add("busy");
+    sky.update({}, districtName, reduced.matches || !!prefs.motion, stateName);
     try {
       const q = new URLSearchParams({ name: districtName, state: stateName });
-      const data = await api("india/weather?" + q);
+      const res = await fetch("/api/india/weather?" + q, {
+        cache: "no-store",
+        signal: AbortSignal.any
+          ? AbortSignal.any([districtAbort.signal, AbortSignal.timeout(12000)])
+          : districtAbort.signal,
+      });
+      if (!res.ok) throw new Error("Weather lookup failed");
+      const data = await res.json();
+      if (seq !== version || !activeDistrictMode) return;
       const m = data.metrics || {};
       const kind = conditions(m);
       $("source").textContent = data.data_source || "Open-Meteo · District lookup";
@@ -906,23 +1058,21 @@ async function init() {
             "</small></div></div>",
         )
         .join("");
-      $("planCard").dataset.level = "";
-      $("risk").hidden = true;
-      $("riskIcon").innerHTML = icon("map-pin");
       $("riskHeadline").textContent = (data.name || districtName) + " · " + stateName;
       $("verificationBanner").textContent = t.districtOnly;
       $("until").textContent = data.data_source || "Open-Meteo · District lookup";
-      $("actionBox").hidden = true;
-      $("checkinCard").hidden = true;
-      document.querySelector("[data-open=why]").hidden = true;
-      sky.update(m, districtName.toLowerCase(), reduced.matches || !!prefs.motion);
-    } catch {
+      sky.update(m, districtName, reduced.matches || !!prefs.motion, stateName);
+    } catch (err) {
+      if (err?.name === "AbortError" || seq !== version) return;
       $("source").textContent = t.unknown;
       $("condition").textContent = t.unknown;
-      $("verificationBanner").textContent = t.refresh;
+      $("verificationBanner").textContent = districtName + " · " + t.refresh;
+      sky.update({}, districtName, reduced.matches || !!prefs.motion, stateName);
     } finally {
-      $("refreshLiveBtn").disabled = false;
-      $("refreshLiveBtn").classList.remove("busy");
+      if (seq === version) {
+        $("refreshLiveBtn").disabled = false;
+        $("refreshLiveBtn").classList.remove("busy");
+      }
     }
   }
 
@@ -933,6 +1083,7 @@ async function init() {
       showDistrictWeather(stName, dName);
       return;
     }
+    if (districtAbort) districtAbort.abort();
     activeDistrictMode = false;
     city = val;
     change();
@@ -1000,6 +1151,7 @@ async function init() {
   change();
   sync();
   function update() {
+    if (activeDistrictMode) return;
     loadPlan(false, true);
     loadReports();
   }

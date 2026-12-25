@@ -45,6 +45,7 @@ function mountIcons() {
   });
 }
 mountIcons();
+if (window.mountSharedAmbientSky) window.mountSharedAmbientSky();
 
 async function jsonRequest(url, init = {}) {
   const res = await fetch(url, {

@@ -18,7 +18,7 @@ def test_service_worker_and_manifest_served_with_safe_rules() -> None:
 
     body = sw.text
     # Versioned cache & cleanup of old versions
-    assert 'CACHE_VERSION = "safestep-shell-v17"' in body
+    assert 'CACHE_VERSION = "safestep-shell-v26"' in body
     assert "caches.delete" in body
     # Never cache coordinator or API responses
     assert '"/api/"' in body

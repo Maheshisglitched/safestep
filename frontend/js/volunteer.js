@@ -22,6 +22,11 @@ function renderTasks(data) {
           .join(" · ");
         return `<article class="task" data-task="${task.id}">
       <div class="line"><b>Request #${task.id}</b><span class="pending">${accepted ? "Accepted" : "Awaiting your response"}</span></div>
+      <div class="task-timeline" aria-label="Task progress">
+        <span class="done">Assigned</span>
+        <span class="${accepted ? "done" : "current"}">Accepted</span>
+        <span class="${task.status === "resolved" ? "done" : accepted ? "current" : ""}">Resolved</span>
+      </div>
       <h3>${esc(task.location_name)} · ${readable(task.need_type)}</h3>
       ${
         accepted
