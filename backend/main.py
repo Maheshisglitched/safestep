@@ -91,10 +91,19 @@ async def _watch_loop() -> None:
             logging.getLogger(__name__).warning("Watch cycle failed (%s)", type(exc).__name__)
 
 
+def _watch_mode() -> str:
+    if config.IS_VERCEL:
+        return "serverless-cron" if config.CRON_SECRET else "manual-only"
+    enabled = os.getenv("WATCH_AGENT_ENABLED", "true").lower() != "false"
+    return "background-loop" if enabled else "disabled"
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db()
-    watch_enabled = os.getenv("WATCH_AGENT_ENABLED", "true").lower() != "false"
+    watch_enabled = (
+        not config.IS_VERCEL and os.getenv("WATCH_AGENT_ENABLED", "true").lower() != "false"
+    )
     schedule(watch_enabled)
     task = asyncio.create_task(_watch_loop()) if watch_enabled else None
     try:
@@ -604,8 +613,14 @@ def _execute_pipeline(
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok", "service": "safestep"}
+def health() -> dict[str, Any]:
+    return {
+        "status": "ok",
+        "service": "safestep",
+        "environment": "vercel" if config.IS_VERCEL else "local",
+        "database_persistence": config.DB_PERSISTENCE,
+        "watch_mode": _watch_mode(),
+    }
 
 
 @app.get("/api/health/weather-check")
@@ -1397,8 +1412,13 @@ def api_coordinator_overview(
     return {
         "practice_resources": [dict(r) for r in resources],
         "system": {
-            "database": "Connected",
-            "watch_enabled": os.getenv("WATCH_AGENT_ENABLED", "true").lower() != "false",
+            "database": f"Connected ({config.DB_PERSISTENCE})",
+            "database_persistence": config.DB_PERSISTENCE,
+            "watch_enabled": (
+                not config.IS_VERCEL
+                and os.getenv("WATCH_AGENT_ENABLED", "true").lower() != "false"
+            ),
+            "watch_mode": _watch_mode(),
             "gemini_configured": bool(config.GEMINI_API_KEY),
         },
         "active_plans": [_enrich_with_location(serialize_plan(r)) for r in active_rows],
@@ -1427,7 +1447,45 @@ def public_watch_status() -> dict[str, Any]:
     status = get_watch_status()
     if not status["enabled"]:
         status["next_check_at"] = None
+    status["mode"] = _watch_mode()
     return status
+
+
+def _require_cron_or_coordinator(
+    request: Request,
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    x_coordinator_pin: str | None = Header(default=None, alias="X-Coordinator-Pin"),
+) -> str:
+    """Protect scheduled Watch Agent runs with CRON_SECRET Bearer token or Coordinator PIN."""
+    cron_secret = (os.getenv("CRON_SECRET", "") or config.CRON_SECRET).strip()
+    if authorization and authorization.startswith("Bearer "):
+        token = authorization.removeprefix("Bearer ").strip()
+        if not cron_secret:
+            raise HTTPException(
+                status_code=503, detail="CRON_SECRET is not configured for scheduled monitoring."
+            )
+        if not secrets.compare_digest(cron_secret.encode(), token.encode()):
+            raise HTTPException(status_code=401, detail="Invalid cron authorization token.")
+        return "cron"
+    if x_coordinator_pin:
+        return require_coordinator(request, x_coordinator_pin)
+    if not cron_secret and not _pin_configured():
+        raise HTTPException(
+            status_code=503, detail="Configure CRON_SECRET or COORDINATOR_PIN to run monitoring."
+        )
+    raise HTTPException(status_code=401, detail="Authorization required for scheduled watch run.")
+
+
+@app.api_route("/api/cron/watch", methods=["GET", "POST"])
+def api_cron_watch(
+    actor: str = Depends(_require_cron_or_coordinator),
+) -> dict[str, Any]:
+    """Protected scheduled monitoring entrypoint for Vercel Cron / external schedulers."""
+    try:
+        events = run_watch_cycle(_execute_pipeline, trigger=actor)
+    except WatchBusy as exc:
+        raise HTTPException(status_code=409, detail="Watch cycle already running.") from exc
+    return {"checked": len(events), "trigger": actor, "status": get_watch_status()}
 
 
 @app.post("/api/coordinator/watch/run")

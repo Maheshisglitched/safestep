@@ -81,3 +81,9 @@ Strong wind is available in the simulation menu. Opening the app does not reset 
 ## Developer notes
 
 See [HANDOFF.md](HANDOFF.md) for data and safety boundaries, [VERIFICATION.md](VERIFICATION.md) for checks and [SECURITY.md](SECURITY.md) for local privacy. Keep .env, .venv and the SQLite database out of shared archives.
+
+## Cloud deployment (Vercel / Render)
+
+- **Vercel:** Both root [main.py](main.py) and `[tool.vercel] entrypoint = "backend.main:app"` in [pyproject.toml](pyproject.toml) expose the FastAPI app. Set **`COORDINATOR_PIN`** and **`CRON_SECRET`** in Vercel Environment Variables. Note two Vercel Hobby limitations:
+  1. The default serverless filesystem is read-only, so SafeStep uses `/tmp/safestep.db` (**ephemeral**, reported honestly as `database_persistence: "ephemeral-tmp"` on `/health`). For persistent production data, provision a managed PostgreSQL database (Neon/Supabase), apply [docs/postgres_schema.sql](docs/postgres_schema.sql), and set `DATABASE_URL`.
+  2. Vercel Hobby limits crons to **once daily**, so [vercel.json](vercel.json) schedules `/api/cron/watch` at `0 6 * * *`. For continuous 15-minute Watch Agent monitoring and persistent SQLite out of the box, deploy with [render.yaml](render.yaml) on Render.

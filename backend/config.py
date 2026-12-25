@@ -19,9 +19,27 @@ INDIA_REGIONS_PATH = DATA_DIR / "india_regions.json"
 PLAYBOOK_PATH = DATA_DIR / "playbook.json"
 FRONTEND_DIR = BASE_DIR / "frontend"
 
-DATABASE_PATH = Path(os.getenv("DATABASE_PATH", str(DATA_DIR / "safestep.db")))
-if not DATABASE_PATH.is_absolute():
-    DATABASE_PATH = (BASE_DIR / DATABASE_PATH).resolve()
+IS_VERCEL = os.getenv("VERCEL") == "1" or bool(os.getenv("VERCEL_ENV"))
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+CRON_SECRET = os.getenv("CRON_SECRET", "").strip()
+
+_raw_db_path = os.getenv("DATABASE_PATH", "").strip()
+if _raw_db_path:
+    DATABASE_PATH = Path(_raw_db_path)
+    if not DATABASE_PATH.is_absolute():
+        DATABASE_PATH = (BASE_DIR / DATABASE_PATH).resolve()
+elif IS_VERCEL:
+    # Vercel deployment directory (/var/task) is read-only; /tmp is writable per instance only.
+    DATABASE_PATH = Path("/tmp/safestep.db")
+else:
+    DATABASE_PATH = (DATA_DIR / "safestep.db").resolve()
+
+if DATABASE_URL.startswith(("postgres://", "postgresql://")):
+    DB_PERSISTENCE = "postgres-configured-schema-ready"
+elif IS_VERCEL and not _raw_db_path:
+    DB_PERSISTENCE = "ephemeral-tmp"
+else:
+    DB_PERSISTENCE = "local-sqlite"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite").strip()
