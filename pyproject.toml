@@ -38,3 +38,6 @@ indent-style = "space"
 testpaths = ["tests"]
 python_files = ["test_*.py", "*_test.py"]
 addopts = "-q --tb=short"
+
+[tool.vercel]
+entrypoint = "backend.main:app"
