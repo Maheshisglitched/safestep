@@ -21,7 +21,7 @@ def test_static_and_index_send_no_cache_header(public_client: TestClient) -> Non
 
 def test_service_worker_uses_network_first_for_shell(public_client: TestClient) -> None:
     body = public_client.get("/sw.js").text
-    assert 'CACHE_VERSION = "safestep-shell-v27"' in body
+    assert 'CACHE_VERSION = "safestep-shell-v28"' in body
     assert "caches.match(event.request)" in body
     # Ensure static shell fetch tries network before falling back to cache.
     static_block = body.split("if (APP_SHELL.includes(url.pathname))", 1)[1]
@@ -198,3 +198,21 @@ def test_auto_assign_nearby_volunteer_and_toggle(
 
     # Reset toggle back OFF for clean test isolation.
     monkeypatch.setattr(main, "_auto_assign_enabled", False)
+
+
+def test_mobile_sidebar_drawer_and_assets_served(public_client: TestClient) -> None:
+    html = public_client.get("/").text
+    for marker in (
+        'id="menuToggle"',
+        'id="mobileDrawer"',
+        'id="drawerBackdrop"',
+        'id="drawerClose"',
+        'id="mobileLanguage"',
+        'id="mobileWatchClock"',
+        'id="mobileAlarmBtn"',
+        "/static/css/mobile_sidebar.css",
+        "/static/js/mobile_nav.js",
+    ):
+        assert marker in html, marker
+    assert public_client.get("/static/css/mobile_sidebar.css").status_code == 200
+    assert public_client.get("/static/js/mobile_nav.js").status_code == 200

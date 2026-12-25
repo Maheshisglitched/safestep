@@ -1,0 +1,247 @@
+/* SafeStep 3.4 — Adaptive Mobile Header & Collapsible Left-Side Drawer
+   Strictly scoped to mobile/tablet (<= 920px). Desktop (> 920px) is untouched. */
+
+.mobile-only {
+  display: none;
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(3, 9, 22, 0.62);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+
+.drawer-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mobile-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 90;
+  width: min(82vw, 320px);
+  max-width: 100vw;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: max(16px, env(safe-area-inset-top)) 14px max(22px, env(safe-area-inset-bottom));
+  background: rgba(8, 19, 40, 0.96);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-right: 1px solid rgba(210, 228, 255, 0.22);
+  box-shadow: 12px 0 40px rgba(2, 8, 22, 0.55);
+  color: #f4f8ff;
+  transform: translateX(-104%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  visibility: hidden;
+}
+
+.mobile-drawer.open {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(210, 228, 255, 0.18);
+}
+
+.drawer-head .brand {
+  color: #f8fbff;
+  font-size: 1.22rem;
+}
+
+.drawer-close {
+  width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(210, 228, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8fbff;
+  padding: 0;
+}
+
+.drawer-section {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #93c5fd;
+  padding: 12px 10px 4px;
+}
+
+.drawer-item {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #e6effc;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+}
+
+.drawer-item:hover,
+.drawer-item:focus-visible,
+.drawer-item.active {
+  background: rgba(59, 130, 246, 0.24);
+  border-color: rgba(147, 197, 253, 0.34);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.drawer-item svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  color: #93c5fd;
+}
+
+.drawer-item small {
+  margin-left: auto;
+  font-size: 0.74rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(16, 76, 80, 0.9);
+  color: #a4f7dc;
+  font-variant-numeric: tabular-nums;
+}
+
+.drawer-lang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(210, 228, 255, 0.2);
+}
+
+.drawer-lang span {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #e6effc;
+}
+
+.drawer-lang select {
+  min-height: 38px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #f8fbff;
+  border: 1px solid rgba(210, 228, 255, 0.3);
+}
+
+body.drawer-open {
+  overflow: hidden;
+}
+
+@media (max-width: 920px) {
+  .mobile-only {
+    display: inline-flex;
+  }
+
+  /* Compact 60px top header: Brand left, Bell + Hamburger right */
+  header .wrap.top {
+    min-height: 60px;
+    padding: 8px 0;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  /* Hide desktop top/bottom nav bars & wide deskbar on mobile (moved into drawer) */
+  header nav,
+  .deskbar,
+  header .tools .lang,
+  header .tools [data-open="prefs"] {
+    display: none !important;
+  }
+
+  header .tools {
+    gap: 6px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  header .tools .round,
+  #menuToggle {
+    width: 44px;
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid rgba(210, 228, 255, 0.26);
+    background: rgba(255, 255, 255, 0.12);
+    color: #f8fbff;
+    padding: 0;
+  }
+
+  /* Keep emergency controls visible and cleanly wrapped without overflow */
+  .toolbar {
+    padding: 12px 0 8px;
+    gap: 10px;
+  }
+
+  .ctrl {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #mobileAlarmBtn {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    font-weight: 750;
+    border-radius: 12px;
+    border: 1px solid rgba(251, 146, 160, 0.5);
+    background: rgba(124, 40, 67, 0.85);
+    color: #ffe4e6;
+    white-space: nowrap;
+  }
+
+  #openHelpBtn {
+    flex: 1 1 auto;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
+  footer {
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+  }
+
+  #toast {
+    bottom: max(24px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-drawer,
+  .drawer-backdrop {
+    transition: none !important;
+  }
+}

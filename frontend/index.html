@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="/static/css/atmosphere.css" />
     <link rel="stylesheet" href="/static/css/home.css" />
+    <link rel="stylesheet" href="/static/css/mobile_sidebar.css" />
   </head>
   <body>
     <canvas id="globalSky" class="global-sky" aria-hidden="true"></canvas>
@@ -40,9 +41,56 @@
             data-ico="bell"
           ></button>
           <button aria-label="Settings" data-open="prefs" class="round" data-ico="settings-2"></button>
+          <button
+            type="button"
+            id="menuToggle"
+            class="mobile-only"
+            aria-label="Open navigation menu"
+            aria-controls="mobileDrawer"
+            aria-expanded="false"
+            data-ico="menu"
+          ></button>
         </div>
       </div>
     </header>
+    <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+    <aside
+      id="mobileDrawer"
+      class="mobile-drawer"
+      aria-label="Mobile navigation"
+      aria-hidden="true"
+    >
+      <div class="drawer-head">
+        <a class="brand" href="#home"><b data-ico="check"></b>SafeStep</a>
+        <button type="button" id="drawerClose" class="drawer-close" aria-label="Close navigation menu" data-ico="x"></button>
+      </div>
+      <div class="drawer-section">Main Navigation</div>
+      <a class="drawer-item active" href="#home"><i data-ico="house"></i><span data-t="home">Overview</span></a>
+      <button type="button" class="drawer-item" data-drawer-open="atlas"><i data-ico="map"></i><span data-t="map">Map</span></button>
+      <button type="button" class="drawer-item" data-drawer-open="disasters"><i data-ico="triangle-alert"></i><span data-t="disasters">Disasters</span></button>
+      <a class="drawer-item" href="#reportsCard"><i data-ico="users-round"></i><span data-t="reportsTitle">Community Reports</span></a>
+      <button type="button" class="drawer-item" data-drawer-open="resources"><i data-ico="life-buoy"></i><span data-t="resources">Resources</span></button>
+
+      <div class="drawer-section">User Roles</div>
+      <a class="drawer-item active" href="#home"><i data-ico="house"></i><span data-t="citizenTab">Citizen</span></a>
+      <a class="drawer-item" href="/volunteer" target="_blank" rel="noopener"><i data-ico="users-round"></i><span data-t="volTab">Volunteer</span></a>
+      <a class="drawer-item" href="/coordinator" target="_blank" rel="noopener"><i data-ico="shield-check"></i><span data-t="coordTab">Coordinator</span></a>
+
+      <div class="drawer-section">Tools &amp; Settings</div>
+      <a class="drawer-item" href="/coordinator?tab=watch" target="_blank" rel="noopener">
+        <i data-ico="activity"></i><span data-t="agentTab">Watch Agent</span>
+        <small id="mobileWatchClock">—</small>
+      </a>
+      <label class="drawer-lang" for="mobileLanguage">
+        <span>Language</span>
+        <select id="mobileLanguage" aria-label="Select language">
+          <option value="en">EN</option>
+          <option value="hi">हिन्दी</option>
+          <option value="mr">मराठी</option>
+        </select>
+      </label>
+      <button type="button" class="drawer-item" data-drawer-open="prefs"><i data-ico="settings-2"></i><span data-t="prefs">Preferences</span></button>
+    </aside>
     <div class="deskbar">
       <div class="wrap desk">
         <a class="chosen" href="#home"><i data-ico="house"></i><span data-t="citizenTab"></span></a>
@@ -74,6 +122,9 @@
             <button id="live" data-t="live"></button><button id="simulated" data-t="sim"></button>
           </div>
           <button id="refreshLiveBtn" class="round" aria-label="Refresh" data-ico="refresh-cw"></button>
+          <button type="button" id="mobileAlarmBtn" class="mobile-only">
+            <i data-ico="siren"></i><span data-t="localAlarm">Offline alarm</span>
+          </button>
           <button id="openHelpBtn" class="danger">
             <i data-ico="life-buoy"></i><span data-t="helpBtn"></span>
           </button>
@@ -307,5 +358,6 @@
     <script src="/static/js/india_map.js"></script>
     <script src="/static/js/disasters.js"></script>
     <script src="/static/js/citizen.js"></script>
+    <script src="/static/js/mobile_nav.js"></script>
   </body>
 </html>
