@@ -376,6 +376,15 @@ const alarmText = {
   ],
   openIndiaMap: ["Explore India map", "भारत का नक्शा देखें", "भारताचा नकाशा पहा"],
   disasters: ["Disasters", "आपदाएँ", "आपत्ती"],
+  checkingDefault: ["Checking conditions…", "मौसम की जाँच हो रही है…", "स्थिती तपासत आहे…"],
+  checkingIn: ["Checking conditions in", "यहाँ मौसम की जाँच हो रही है:", "येथे स्थिती तपासत आहे:"],
+  retry: ["Retry", "पुनः प्रयास", "पुन्हा प्रयत्न करा"],
+  alarmDelayLabel: ["Remind me after", "कितने समय बाद अलार्म बजे", "किती वेळानंतर अलार्म वाजवायचा"],
+  alarmOneLine: [
+    "Plays loudly on this device only (even offline) — keep tab open and screen awake; it does not contact anyone.",
+    "सिर्फ़ इस डिवाइस पर तेज़ आवाज़ (ऑफलाइन भी) — टैब खुला रखें; यह किसी को संदेश नहीं भेजता।",
+    "फक्त या उपकरणावर मोठा आवाज (ऑफलाइनही) — टॅब उघडा ठेवा; हे कोणालाही संपर्क करत नाही.",
+  ],
   helpStepsTitle: [
     "While help is on the way",
     "मदद आने तक क्या करें",

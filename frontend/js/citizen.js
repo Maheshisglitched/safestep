@@ -169,9 +169,11 @@ function display(data, loading = false) {
         : active
           ? t.modeLive
           : t.unknown;
-  $("source").textContent = loading ? t.loading : source;
+  const locName = place()?.name || city;
+  const checkingMsg = t.checkingIn + " " + locName + "…";
+  $("source").textContent = loading ? checkingMsg : source;
   $("temp").innerHTML = num(m.temperature_c) + "<sup>°C</sup>";
-  $("condition").textContent = loading ? t.loading : t[kind];
+  $("condition").textContent = loading ? checkingMsg : t[kind];
   $("feels").textContent = active
     ? t.feels + " " + num(m.apparent_temperature_c) + "°C"
     : demo()
@@ -212,7 +214,7 @@ function display(data, loading = false) {
         ? t.general
         : label || plan.headline
     : loading
-      ? t.loading
+      ? checkingMsg
       : inactive;
   $("verificationBanner").textContent = loading
     ? ""
@@ -221,6 +223,15 @@ function display(data, loading = false) {
       : demo()
         ? t.startDemo
         : t.refresh;
+  if (!loading && !active && !demo()) {
+    const retryBtn = document.createElement("button");
+    retryBtn.type = "button";
+    retryBtn.className = "link";
+    retryBtn.style.marginLeft = "8px";
+    retryBtn.textContent = t.retry;
+    retryBtn.onclick = () => loadPlan(true);
+    $("verificationBanner").append(retryBtn);
+  }
   if (active && demo())
     $("verificationBanner").textContent = t.sim + " · " + $("verificationBanner").textContent;
   $("until").textContent = active ? t.until + " · " + hm(plan.expires_at) : t.unknown;
@@ -267,7 +278,7 @@ function display(data, loading = false) {
       "<span>" +
       esc(t.offline + " · " + hm(data?.timestamp)) +
       '</span> <button type="button" class="link" id="retryBannerBtn">' +
-      esc(t.live === "Live" ? "Retry" : t.refresh) +
+      esc(t.retry) +
       "</button>";
     const rb = $("retryBannerBtn");
     if (rb) rb.onclick = () => loadPlan(true);

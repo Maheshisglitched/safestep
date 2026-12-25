@@ -157,7 +157,7 @@
                 <i class="tile" id="riskIcon" data-ico="triangle-alert"></i>
                 <div>
                   <div class="kicker" data-t="assessment"></div>
-                  <h2 id="riskHeadline" aria-live="polite">…</h2>
+                  <h2 id="riskHeadline" aria-live="polite" data-t="checkingDefault">Checking conditions…</h2>
                 </div>
               </div>
               <span id="risk" class="pill"></span>
@@ -247,13 +247,14 @@
         <strong data-t="ndrfTitle"></strong>
         <p data-t="ndrfDesc"></p>
         <div class="ndrf-links">
+          <a href="tel:1078" class="tel-chip">NDMA <strong>1078</strong></a>
+          <a href="tel:1070" class="tel-chip">State <strong>1070</strong></a>
+          <a href="tel:108" class="tel-chip">Ambulance <strong>108</strong></a>
+          <a href="tel:101" class="tel-chip">Fire <strong>101</strong></a>
+          <a href="tel:1916" class="tel-chip" id="bmcChip">BMC Mumbai <strong>1916</strong></a>
           <a href="https://ndrf.gov.in/" target="_blank" rel="noopener" class="link"
             >NDRF Portal <i data-ico="arrow-up-right"></i
           ></a>
-          <span>NDMA: <strong>1078</strong></span>
-          <span>State Helpline: <strong>1070</strong></span>
-          <span>Ambulance: <strong>108</strong></span>
-          <span>Fire: <strong>101</strong></span>
         </div>
       </div>
       <div class="help-steps">
@@ -307,9 +308,10 @@
       <label class="toggle"><input type="checkbox" id="allowSound" /><span data-t="sound"></span></label>
       <div id="permissions" role="status"></div>
       <h3 data-t="reminders"></h3>
-      <p data-t="remindExplain"></p>
+      <p data-t="alarmOneLine"></p>
+      <label class="delay-label" for="alarmDelay" data-t="alarmDelayLabel"></label>
       <div class="row">
-        <select id="alarmDelay" aria-label="Delay">
+        <select id="alarmDelay" aria-label="Remind me after">
           <option value="10">10 s</option>
           <option value="60">1 min</option>
           <option value="300">5 min</option>
