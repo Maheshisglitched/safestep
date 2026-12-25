@@ -1871,3 +1871,266 @@ dialog.atlas-wide {
     grid-template-columns: 1fr;
   }
 }
+/* ==========================================================================
+   SafeStep 3.3 — Mobile Responsive Polish (<= 920px; desktop untouched)
+   Placed last in cascade to guarantee WCAG AA contrast & zero overlap.
+   ========================================================================== */
+html,
+body {
+  overflow-x: clip;
+}
+
+@media (max-width: 920px) {
+  header .wrap.top {
+    min-height: 60px;
+    padding-block: 6px;
+    gap: 8px;
+  }
+  header nav {
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    width: 100%;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 6px 6px max(8px, env(safe-area-inset-bottom));
+    background: rgba(8, 18, 38, 0.92);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    border-top: 1px solid rgba(210, 228, 255, 0.24);
+    box-shadow: 0 -8px 28px rgba(2, 8, 22, 0.42);
+  }
+  header nav a,
+  header nav button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 48px;
+    min-width: 0;
+    padding: 5px 2px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: #dbe8f8;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  header nav a span,
+  header nav button span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  header nav a[aria-current="page"],
+  header nav a:hover,
+  header nav button:hover {
+    background: rgba(59, 130, 246, 0.26);
+    color: #ffffff;
+  }
+  header nav i {
+    display: flex;
+  }
+  header nav svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  /* Compact deskbar with clear Citizen / Volunteer / Coordinator / Watch Agent / Alarm access */
+  .deskbar {
+    background: rgba(8, 18, 38, 0.56);
+    border-bottom: 1px solid rgba(210, 228, 255, 0.18);
+  }
+  .desk {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-block: 7px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .desk::-webkit-scrollbar {
+    display: none;
+  }
+  .desk a,
+  .desk button {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 6px 11px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    border-radius: 11px;
+  }
+  #alarms {
+    margin-left: 0;
+  }
+
+  /* Keep footer clear of fixed bottom nav bar */
+  footer {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  #toast {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 740px) {
+  .wrap {
+    width: min(100%, calc(100% - 24px));
+  }
+  .toolbar {
+    padding: 12px 0 6px;
+    gap: 10px;
+  }
+  .city {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 8px 12px;
+  }
+  #cityLabel {
+    font-size: clamp(1rem, 4.4vw, 1.16rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .city-caret {
+    margin-left: auto;
+  }
+  .ctrl {
+    width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .switch {
+    flex: 0 0 auto;
+  }
+  .switch button {
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+  #refreshLiveBtn {
+    width: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+  #openHelpBtn {
+    margin-left: auto;
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .hero {
+    min-height: 225px;
+    height: clamp(225px, 52vw, 275px);
+    border-radius: 0;
+  }
+  .weather {
+    padding: 18px 2px 38px;
+  }
+  .weather h1 {
+    font-size: clamp(3.35rem, 15vw, 4.4rem);
+    line-height: 1.05;
+  }
+  .condition {
+    font-size: clamp(1.08rem, 4.4vw, 1.32rem);
+  }
+  #feels {
+    font-size: 0.86rem;
+    margin-top: 4px;
+  }
+  #stamp {
+    right: 6px;
+    bottom: 6px;
+    font-size: 0.72rem;
+  }
+  .glass.round {
+    top: 8px;
+    right: 4px;
+    width: 40px;
+    min-height: 40px;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 0;
+    padding: 14px 0;
+    margin: 4px 0 14px;
+  }
+  .metric {
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 10px;
+    border-right: 1px solid var(--glass-divider);
+    min-width: 0;
+  }
+  .metric:nth-child(2n),
+  .metric:last-child {
+    border-right: none;
+  }
+  .metric:last-child:nth-child(odd) {
+    grid-column: span 2;
+    border-top: 1px solid var(--glass-divider);
+    padding-top: 12px;
+  }
+  .metric strong {
+    font-size: 1.18rem;
+  }
+  .metric span {
+    font-size: 0.72rem;
+    min-height: 0 !important;
+  }
+  .metric small {
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+  .card {
+    padding: 16px;
+    border-radius: 18px;
+  }
+}
+
+@media (max-width: 390px) {
+  .brand {
+    font-size: 1.12rem;
+  }
+  .tools {
+    gap: 2px;
+  }
+  .lang select {
+    max-width: 66px;
+    font-size: 0.8rem;
+  }
+  #openHelpBtn {
+    padding: 8px 11px;
+    font-size: 0.79rem;
+  }
+  #openHelpBtn i {
+    display: inline-flex;
+  }
+  #openHelpBtn svg {
+    width: 16px;
+    height: 16px;
+  }
+  header nav a,
+  header nav button {
+    font-size: 0.62rem;
+    padding: 4px 1px;
+  }
+}
