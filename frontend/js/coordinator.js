@@ -11,6 +11,12 @@ function renderCountdown() {
   const remaining = Math.max(0, Math.ceil((Date.parse(w.next_check_at) - Date.now()) / 1000));
   const left = Math.floor(remaining / 60) + "m " + (remaining % 60) + "s";
   const pulse = w.running || w.enabled ? "active" : w.mode === "serverless-cron" ? "warn" : "";
+  const modeLabel =
+    w.mode === "serverless-cron"
+      ? "Scheduled daily (Vercel Cron)"
+      : w.mode === "manual-only"
+        ? "Manual only (serverless — set CRON_SECRET for cron)"
+        : "Automatic checks off";
   byId("agentCountdown").innerHTML =
     `<span class="pulse-dot ${pulse}"></span> ` +
     esc(
@@ -19,18 +25,20 @@ function renderCountdown() {
         : w.running
           ? "Checking cities · " + w.checked + " / " + w.total
           : !w.enabled
-            ? w.mode === "serverless-cron"
-              ? "Scheduled daily (serverless)"
-              : "Automatic checks off"
+            ? modeLabel
             : (w.last_error ? "Last run interrupted · " : "Watch Agent · ") + "Next in " + left,
     );
+  const bgNote = w.enabled
+    ? "Continues in background when browser is closed"
+    : "Use Run now for manual check (no background loop on this host)";
   byId("agentLast").textContent =
     (w.last_check_at ? "Last completed " + time(w.last_check_at) : "First check pending") +
     " · " +
     w.fresh +
     " fresh weather results in " +
     w.checked +
-    " checks";
+    " checks · " +
+    bgNote;
   byId("runWatchBtn").disabled = w.running;
 }
 const state = {
